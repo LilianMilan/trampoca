@@ -1,24 +1,27 @@
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { firstValueFrom } from 'rxjs';
+import { routes } from './app.routes';
+import { Auth } from './core/auth/auth';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    })
-      .compileComponents();
+describe('rotas', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+  it('manda para /entrar quem não fez login', async () => {
+    await RouterTestingHarness.create('/inicio');
+
+    expect(TestBed.inject(Router).url).toBe('/entrar');
   });
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, trampoca');
+  it('abre o início para quem fez login', async () => {
+    await firstValueFrom(TestBed.inject(Auth).entrar({ email: 'ana@email.com', senha: 'segredo' }));
+
+    const harness = await RouterTestingHarness.create('/inicio');
+
+    expect(TestBed.inject(Router).url).toBe('/inicio');
+    expect(harness.routeNativeElement?.textContent).toContain('Oi, ana');
   });
 });

@@ -1,0 +1,118 @@
+<main
+  class="flex min-h-dvh flex-col justify-center gap-7 px-6 py-8 lg:grid lg:grid-cols-[8fr_7fr] lg:gap-0 lg:p-0"
+>
+  <section
+    class="flex flex-col items-center gap-3 text-center lg:items-start lg:justify-center lg:gap-6 lg:border-r-2 lg:border-preto lg:bg-amarelo lg:p-16 lg:text-left"
+  >
+    <h1><app-logo class="text-[56px] lg:text-[80px]" /></h1>
+    <p
+      class="font-semibold lg:max-w-[460px] lg:font-titulo lg:text-4xl lg:leading-[1.1] lg:font-black lg:tracking-[-0.5px]"
+    >
+      Cole a
+      <span
+        class="rounded border-2 border-preto bg-amarelo px-1 lg:border-0 lg:bg-transparent lg:p-0"
+        >vaga</span
+      >. A gente organiza, responde e te prepara.
+    </p>
+    <ul class="hidden flex-col gap-2.5 font-semibold lg:flex">
+      <li>✓ Saiba se a vaga é pra você antes de aplicar</li>
+      <li>✓ Respostas de formulário no limite de caracteres</li>
+      <li>✓ Todos os processos num quadro só</li>
+    </ul>
+  </section>
+
+  <section class="flex items-center justify-center lg:p-16">
+    <div
+      appCard
+      class="flex w-full max-w-[420px] flex-col gap-4 bg-white p-5 shadow-dura-lg lg:p-7"
+    >
+      <div
+        role="tablist"
+        aria-label="Acesso"
+        class="grid grid-cols-2 rounded-campo border-2 border-preto"
+      >
+        @for (aba of abas; track aba.modo) {
+          <button
+            type="button"
+            role="tab"
+            aria-controls="painel-acesso"
+            class="min-h-11 border-preto text-[15px] first:rounded-l-[6px] first:border-r-2 last:rounded-r-[6px] font-semibold aria-selected:bg-amarelo aria-selected:font-bold"
+            [id]="'aba-' + aba.modo"
+            [attr.aria-selected]="modo() === aba.modo"
+            [attr.tabindex]="modo() === aba.modo ? 0 : -1"
+            (click)="trocarModo(aba.modo)"
+            (keydown.arrowLeft)="alternarAba()"
+            (keydown.arrowRight)="alternarAba()"
+          >
+            {{ aba.texto }}
+          </button>
+        }
+      </div>
+
+      <div id="painel-acesso" role="tabpanel" [attr.aria-labelledby]="'aba-' + modo()">
+        <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="enviar()">
+          @if (modo() === 'criar') {
+            <app-campo rotulo="Nome" para="nome" [erro]="erroDe('nome')">
+              <input
+                id="nome"
+                class="entrada"
+                type="text"
+                autocomplete="given-name"
+                placeholder="Como te chamamos?"
+                formControlName="nome"
+                [attr.aria-invalid]="!!erroDe('nome')"
+                [attr.aria-describedby]="erroDe('nome') ? 'nome-erro' : null"
+              />
+            </app-campo>
+          }
+
+          <app-campo rotulo="E-mail" para="email" [erro]="erroDe('email')">
+            <input
+              id="email"
+              class="entrada"
+              type="email"
+              autocomplete="email"
+              placeholder="voce@email.com"
+              formControlName="email"
+              [attr.aria-invalid]="!!erroDe('email')"
+              [attr.aria-describedby]="erroDe('email') ? 'email-erro' : null"
+            />
+          </app-campo>
+
+          <app-campo rotulo="Senha" para="senha" [erro]="erroDe('senha')">
+            <input
+              id="senha"
+              class="entrada"
+              type="password"
+              [attr.autocomplete]="modo() === 'criar' ? 'new-password' : 'current-password'"
+              [placeholder]="modo() === 'criar' ? 'Pelo menos 8 caracteres' : 'Sua senha'"
+              formControlName="senha"
+              [attr.aria-invalid]="!!erroDe('senha')"
+              [attr.aria-describedby]="erroDe('senha') ? 'senha-erro' : null"
+            />
+          </app-campo>
+
+          <button appBotao type="submit" [disabled]="enviando()">
+            @if (enviando()) {
+              Só um instante...
+            } @else {
+              {{ modo() === 'criar' ? 'Criar conta' : 'Entrar' }}
+            }
+          </button>
+
+          @if (modo() === 'entrar') {
+            <button
+              type="button"
+              class="min-h-11 text-sm text-suave underline"
+              (click)="esqueciSenha()"
+            >
+              Esqueci minha senha
+            </button>
+          }
+
+          <p role="status" class="text-center text-sm font-semibold empty:hidden">{{ aviso() }}</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
