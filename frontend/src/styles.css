@@ -1,3 +1,61 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+/* Identidade da marca. Cada variável vira classe: --color-rosa cria bg-rosa, text-rosa... */
+@theme {
+  --color-creme: #f4e8d2;
+  --color-amarelo: #ffda70;
+  --color-rosa: #f477b4;
+  --color-rosa-claro: #fde3ef;
+  --color-bege: #e6d7b9;
+  --color-preto: #171717;
+  --color-suave: #5a5045;
+
+  --font-sans: 'Inter Variable', sans-serif;
+  --font-titulo: 'Inter Tight Variable', sans-serif;
+
+  --radius-campo: 8px;
+  --radius-marca: 10px;
+
+  --shadow-dura: 3px 3px 0 #171717;
+  --shadow-dura-lg: 6px 6px 0 #171717;
+}
+
+@layer base {
+  body {
+    @apply bg-creme text-preto font-sans antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-preto);
+    outline-offset: 3px;
+  }
+}
+
+@utility titulo {
+  font-family: var(--font-titulo);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+
+/* Entrada de texto padrão, usada direto em <input class="entrada"> */
+@utility entrada {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 2px solid var(--color-preto);
+  border-radius: var(--radius-campo);
+  background: #fff;
+  font-size: 16px;
+
+  &::placeholder {
+    color: var(--color-suave);
+  }
+
+  &[aria-invalid='true'] {
+    background: var(--color-rosa-claro);
+  }
+}
