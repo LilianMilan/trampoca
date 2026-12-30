@@ -16,7 +16,10 @@ describe('Inicio', () => {
       providers: [
         provideRouter([]),
         { provide: AGORA, useValue: () => agora },
-        { provide: Auth, useValue: { usuario: () => ({ nome: 'Lilian', email: 'l@email.com' }) } },
+        {
+          provide: Auth,
+          useValue: { usuario: () => ({ nome: 'Lilian', email: 'l@email.com', contaNova: false }) },
+        },
       ],
     });
     fixture = TestBed.createComponent(Inicio);

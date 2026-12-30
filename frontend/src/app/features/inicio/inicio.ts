@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth/auth';
+import { Perfis } from '../../core/perfil/perfis';
 import { AGORA, diasAte, quando } from '../../core/tempo/agora';
 import { veredito } from '../../core/vagas/vaga';
 import { Vagas } from '../../core/vagas/vagas';
@@ -15,6 +16,7 @@ import { Card } from '../../shared/ui/card';
 export class Inicio {
   private readonly auth = inject(Auth);
   private readonly vagas = inject(Vagas);
+  private readonly perfis = inject(Perfis);
   private readonly agora = inject(AGORA);
 
   protected readonly nome = computed(() => this.auth.usuario()?.nome ?? '');
@@ -48,7 +50,9 @@ export class Inicio {
   });
 
   protected readonly ultimas = computed(() =>
-    this.vagas.ultimasAnalisadas().map((v) => ({ ...v, vale: veredito(v.encaixe) === 'vale' })),
+    this.vagas
+      .ultimasAnalisadas()
+      .map((v) => ({ ...v, vale: veredito(v.encaixe, this.perfis.corte()) === 'vale' })),
   );
 
   protected readonly emBreve = [
