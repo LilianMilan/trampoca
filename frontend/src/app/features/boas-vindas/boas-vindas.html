@@ -1,0 +1,82 @@
+<header class="border-b-2 border-preto bg-white">
+  <div class="mx-auto flex max-w-[760px] items-center justify-between gap-4 px-5 py-3 lg:px-8">
+    <app-logo class="text-2xl lg:text-[28px]" />
+    <div class="flex items-center gap-3">
+      <span class="text-sm font-semibold">Passo {{ passo() }} de 2</span>
+      <span class="flex gap-1" aria-hidden="true">
+        <span class="h-2.5 w-8 rounded-full border-2 border-preto bg-rosa"></span>
+        <span
+          class="h-2.5 w-8 rounded-full border-2 border-preto bg-white"
+          [class.bg-rosa!]="passo() === 2"
+        ></span>
+      </span>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto flex max-w-[760px] flex-col gap-5 px-5 py-6 lg:gap-6 lg:px-8 lg:py-10">
+  @if (passo() === 1) {
+    <div>
+      <h1 #titulo tabindex="-1" class="titulo text-[32px] outline-none lg:text-[44px]">
+        Oi, {{ nome }}. Primeiro, seu CV.
+      </h1>
+      <p class="mt-1 text-[15px] text-suave lg:text-[17px]">
+        A gente lê e você confere. É dele que sai o encaixe de cada vaga.
+      </p>
+    </div>
+
+    <app-bloco-curriculo
+      [curriculo]="curriculo()"
+      [lendo]="lendo()"
+      (escolheu)="lerCurriculo($event)"
+    />
+
+    @if (mostrarDados()) {
+      <section appCard class="flex flex-col gap-4 bg-bege p-4 shadow-dura lg:p-5">
+        <h2 class="titulo text-xl lg:text-[22px]">
+          {{ curriculo() ? 'O que a IA entendeu' : 'Seus dados' }}
+        </h2>
+        <app-secao-dados [form]="form.controls.dados" [tentativas]="tentativas()" />
+      </section>
+      <button appBotao type="button" class="lg:self-end lg:px-10" (click)="continuar()">
+        Continuar
+      </button>
+    } @else if (!lendo()) {
+      <button
+        type="button"
+        class="min-h-11 self-center font-semibold underline"
+        (click)="preencherNaMao()"
+      >
+        Não tenho o PDF agora: preencher na mão
+      </button>
+    }
+  } @else {
+    <div>
+      <h1 #titulo tabindex="-1" class="titulo text-[32px] outline-none lg:text-[44px]">
+        Agora, o que você procura.
+      </h1>
+      <p class="mt-1 text-[15px] text-suave lg:text-[17px]">
+        Com isso a gente avisa quando a vaga não combina com você.
+      </p>
+    </div>
+
+    <section appCard class="bg-bege p-4 shadow-dura lg:p-5">
+      <h2 class="sr-only">Preferências</h2>
+      <app-secao-preferencias [form]="form.controls.preferencias" [tentativas]="tentativas()" />
+    </section>
+
+    <div class="flex flex-col-reverse gap-3 lg:flex-row lg:justify-end">
+      <button
+        type="button"
+        class="min-h-12 rounded-marca border-2 border-preto bg-white px-6 font-semibold"
+        (click)="voltar()"
+      >
+        Voltar
+      </button>
+      <button appBotao type="button" class="lg:px-10" [disabled]="salvando()" (click)="concluir()">
+        {{ salvando() ? 'Salvando...' : 'Concluir' }}
+      </button>
+    </div>
+    <p role="status" class="text-center text-sm font-semibold empty:hidden">{{ aviso() }}</p>
+  }
+</main>
