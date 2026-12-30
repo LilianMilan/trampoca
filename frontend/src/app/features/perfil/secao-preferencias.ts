@@ -3,6 +3,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { DIAS_PRESENCIAIS, MODELOS_TRABALHO, NIVEIS_INGLES } from '../../core/perfil/perfil';
 import { CampoEtiquetas } from '../../shared/ui/campo-etiquetas';
 import { Campo } from '../../shared/ui/campo';
+import { Moeda } from '../../shared/ui/moeda';
 import { SeletorOpcoes } from '../../shared/ui/seletor-opcoes';
 import { FormPreferencias } from './form-perfil';
 
@@ -11,7 +12,7 @@ type CampoComErro = 'pretensaoClt' | 'pretensaoPj' | 'modelos' | 'cidades' | 'di
 /** Pretensão, modelo de trabalho, cidades, dias presenciais, inglês e corte do veredito. */
 @Component({
   selector: 'app-secao-preferencias',
-  imports: [ReactiveFormsModule, Campo, CampoEtiquetas, SeletorOpcoes],
+  imports: [ReactiveFormsModule, Campo, CampoEtiquetas, Moeda, SeletorOpcoes],
   templateUrl: './secao-preferencias.html',
 })
 export class SecaoPreferencias {
