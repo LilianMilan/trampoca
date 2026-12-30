@@ -4,7 +4,7 @@
 
 App web para devs pleno e sênior se recolocarem depois de um layoff. A pessoa cola uma vaga e ela vira um cartão num quadro, com análise de encaixe, respostas para formulários, acompanhamento e preparo para a entrevista.
 
-**Em construção.** Hoje existem a tela Entrar / Criar conta e o Início, com login simulado e dados de exemplo (ainda sem back-end).
+**Em construção.** Hoje existem as telas Entrar / Criar conta, onboarding, Meu perfil e Início, com login simulado e dados de exemplo (ainda sem back-end).
 
 ## Tecnologias
 
