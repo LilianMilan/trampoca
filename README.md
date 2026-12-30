@@ -28,5 +28,9 @@ Para rodar os testes: `npm test`.
 ## Pastas
 
 - `frontend/`: aplicação Angular
-- `prototipo/`: protótipo das telas que guia o desenvolvimento
-- `APRENDIZADOS.md`: conceitos usados em cada etapa
+
+## Licença
+
+Copyright © 2026 Lilian Milan. Todos os direitos reservados.
+
+Este repositório é público só para avaliação do meu trabalho (portfólio). Você pode ler o código, mas não pode copiar, modificar, distribuir nem usar em outro projeto sem a minha autorização por escrito. Veja [LICENSE](LICENSE).
