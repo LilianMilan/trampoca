@@ -27,7 +27,9 @@ export class Auth {
   readonly autenticado = computed(() => this._usuario() !== null);
 
   entrar({ email }: Credenciais): Observable<Usuario> {
-    return this.simularResposta({ nome: email.split('@')[0], email });
+    const apelido = email.split('@')[0];
+    const nome = apelido.charAt(0).toUpperCase() + apelido.slice(1);
+    return this.simularResposta({ nome, email });
   }
 
   criarConta({ nome, email }: NovaConta): Observable<Usuario> {

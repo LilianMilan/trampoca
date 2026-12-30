@@ -1,0 +1,83 @@
+<a
+  href="#conteudo"
+  class="fixed top-2 left-2 z-20 -translate-y-24 rounded-campo border-2 border-preto bg-white px-4 py-2 font-semibold focus:translate-y-0"
+  >Pular para o conteúdo</a
+>
+
+<header class="border-b-2 border-preto bg-white lg:border-b-2">
+  <div class="mx-auto flex max-w-[1200px] items-center gap-6 px-5 py-2.5 lg:px-8 lg:py-3">
+    <a routerLink="/inicio" aria-label="Trampoca, ir para o início">
+      <app-logo class="text-2xl lg:text-[28px]" />
+    </a>
+
+    <nav aria-label="Menu principal" class="hidden flex-1 gap-1.5 lg:flex">
+      @for (item of menu; track item.rota) {
+        <a
+          class="flex min-h-11 items-center rounded-campo border-2 border-transparent px-3.5 text-[15px] font-semibold"
+          routerLinkActive="!border-preto bg-amarelo shadow-[2px_2px_0_#171717]"
+          ariaCurrentWhenActive="page"
+          [routerLink]="item.rota"
+          >{{ item.texto }}</a
+        >
+      }
+    </nav>
+
+    <a appBotao routerLink="/analisar" class="ml-auto hidden min-h-11! lg:flex">+ Colar vaga</a>
+    <app-menu-conta class="ml-auto lg:ml-0" />
+  </div>
+</header>
+
+<div id="conteudo" tabindex="-1" class="pb-28 outline-none lg:pb-0">
+  <router-outlet />
+</div>
+
+<nav
+  aria-label="Menu principal"
+  class="fixed inset-x-0 bottom-0 z-10 flex h-[72px] items-center justify-around border-t-2 border-preto bg-white lg:hidden"
+>
+  @for (item of menu; track item.rota; let i = $index) {
+    @if (i === 2) {
+      <a
+        routerLink="/analisar"
+        aria-label="Colar vaga"
+        class="-mt-7 flex size-14 items-center justify-center rounded-[14px] border-2 border-preto bg-rosa shadow-dura active:translate-[3px] active:shadow-none"
+      >
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </a>
+    }
+    <a
+      class="flex min-h-12 min-w-16 flex-col items-center justify-center gap-0.5 rounded-campo border-2 border-transparent text-[11px] font-semibold"
+      routerLinkActive="!border-preto bg-amarelo"
+      ariaCurrentWhenActive="page"
+      [routerLink]="item.rota"
+    >
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        @for (d of item.icone; track d) {
+          <path [attr.d]="d" />
+        }
+      </svg>
+      {{ item.texto }}
+    </a>
+  }
+</nav>

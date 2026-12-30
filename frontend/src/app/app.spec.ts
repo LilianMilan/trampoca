@@ -22,6 +22,6 @@ describe('rotas', () => {
     const harness = await RouterTestingHarness.create('/inicio');
 
     expect(TestBed.inject(Router).url).toBe('/inicio');
-    expect(harness.routeNativeElement?.textContent).toContain('Oi, ana');
+    expect(harness.routeNativeElement?.textContent).toContain('Oi, Ana');
   });
 });
