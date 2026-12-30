@@ -1,28 +1,59 @@
-import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth/auth';
+import { AGORA, diasAte, quando } from '../../core/tempo/agora';
+import { veredito } from '../../core/vagas/vaga';
+import { Vagas } from '../../core/vagas/vagas';
 import { Botao } from '../../shared/ui/botao';
-import { Logo } from '../../shared/ui/logo';
+import { Card } from '../../shared/ui/card';
 
-/** Provisória: só existe para o login ter aonde chegar. A tela real vem em outra etapa. */
 @Component({
   selector: 'app-inicio',
-  imports: [Botao, Logo],
-  template: `
-    <main class="mx-auto flex max-w-xl flex-col items-start gap-5 px-6 py-16">
-      <app-logo class="text-[28px]" />
-      <h1 class="titulo text-[32px] lg:text-[44px]">Oi, {{ auth.usuario()?.nome }}</h1>
-      <p class="text-suave">O início ainda está em construção.</p>
-      <button appBotao type="button" (click)="sair()">Sair</button>
-    </main>
-  `,
+  imports: [RouterLink, Botao, Card],
+  templateUrl: './inicio.html',
 })
 export class Inicio {
-  protected readonly auth = inject(Auth);
-  private readonly router = inject(Router);
+  private readonly auth = inject(Auth);
+  private readonly vagas = inject(Vagas);
+  private readonly agora = inject(AGORA);
 
-  protected sair(): void {
-    this.auth.sair();
-    this.router.navigateByUrl('/entrar');
-  }
+  protected readonly nome = computed(() => this.auth.usuario()?.nome ?? '');
+  protected readonly vazio = computed(() => this.vagas.lista().length === 0);
+
+  protected readonly numeros = computed(() => {
+    const r = this.vagas.resumo();
+    return [
+      { valor: r.analisadas, texto: 'Analisadas' },
+      { valor: r.candidatadas, texto: 'Candidatadas' },
+      { valor: r.emEntrevista, texto: 'Em entrevista' },
+      { valor: r.encerradas, texto: 'Encerradas' },
+    ];
+  });
+
+  protected readonly tarefas = computed(() => {
+    const agora = this.agora();
+    return this.vagas.tarefas().map((t) => ({
+      ...t,
+      quando: quando(t.data, agora, t.comHora),
+      urgente: diasAte(t.data, agora) <= 0,
+    }));
+  });
+
+  protected readonly frase = computed(() => {
+    const andamento = this.vagas.resumo().emAndamento;
+    const hoje = this.tarefas().filter((t) => t.urgente).length;
+    const vagas = andamento === 1 ? '1 vaga em andamento' : `${andamento} vagas em andamento`;
+    if (hoje === 0) return `${vagas}. Nada urgente hoje.`;
+    return `${vagas}. ${hoje === 1 ? '1 pede' : `${hoje} pedem`} ação hoje.`;
+  });
+
+  protected readonly ultimas = computed(() =>
+    this.vagas.ultimasAnalisadas().map((v) => ({ ...v, vale: veredito(v.encaixe) === 'vale' })),
+  );
+
+  protected readonly emBreve = [
+    'Inglês escondido na vaga',
+    'Distância até o escritório',
+    'Quanto pedir de salário',
+  ];
 }

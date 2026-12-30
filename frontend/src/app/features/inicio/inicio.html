@@ -1,0 +1,132 @@
+<main
+  class="mx-auto grid max-w-[1200px] grid-cols-1 gap-5 px-5 pt-4 pb-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-6 lg:gap-y-7 lg:px-8 lg:pt-8 lg:pb-16"
+>
+  <div class="lg:col-span-2">
+    <h1 class="titulo text-[32px] lg:text-[44px]">Oi, {{ nome() }}</h1>
+    @if (!vazio()) {
+      <p class="mt-1 text-[15px] text-suave lg:mt-1.5 lg:text-[17px]">{{ frase() }}</p>
+    }
+  </div>
+
+  @if (vazio()) {
+    <section
+      appCard
+      class="flex flex-col items-start gap-3 bg-amarelo p-6 shadow-dura-lg lg:col-span-2 lg:p-10"
+    >
+      <h2 class="titulo text-[28px] lg:text-4xl">Nenhuma vaga ainda. Cola a primeira aí.</h2>
+      <p class="max-w-prose">
+        Cola o link ou o texto de uma vaga e a gente diz se ela combina com o seu perfil.
+      </p>
+      <a appBotao routerLink="/analisar" class="mt-2 w-full lg:w-auto">+ Colar vaga</a>
+    </section>
+  } @else {
+    <section
+      appCard
+      class="flex flex-col gap-3 bg-amarelo p-4 shadow-dura lg:col-start-2 lg:row-start-3 lg:p-5"
+    >
+      <h2 class="titulo text-xl lg:text-[22px]">Achou uma vaga?</h2>
+      <p class="text-sm lg:text-[15px]">Cola o link ou o texto. A gente diz se vale a pena.</p>
+      <a appBotao routerLink="/analisar">+ Colar vaga</a>
+    </section>
+
+    <section aria-labelledby="titulo-resumo" class="lg:col-span-2 lg:row-start-2">
+      <h2 id="titulo-resumo" class="sr-only">Resumo</h2>
+      <ul class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        @for (n of numeros(); track n.texto) {
+          <li appCard class="bg-white p-3 shadow-dura lg:px-[18px] lg:py-4">
+            <p class="titulo text-[30px] leading-none lg:text-[40px]">{{ n.valor }}</p>
+            <p class="mt-1.5 text-[13px] font-semibold lg:text-sm">{{ n.texto }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-2.5 lg:col-start-1 lg:row-span-2 lg:row-start-3 lg:gap-3">
+      <h2 class="titulo text-xl lg:text-2xl">Pra fazer</h2>
+      @if (tarefas().length) {
+        <ul class="flex flex-col gap-2.5 lg:gap-3">
+          @for (t of tarefas(); track t.titulo + t.vaga.id) {
+            <li>
+              <a
+                appCard
+                class="flex items-center justify-between gap-3 bg-white p-3 shadow-dura lg:px-4 lg:py-3.5"
+                [class.border-l-8]="t.urgente"
+                [class.!border-l-rosa]="t.urgente"
+                [routerLink]="['/vagas', t.vaga.id]"
+              >
+                <span class="min-w-0">
+                  <span class="block font-bold lg:text-base">{{ t.titulo }}</span>
+                  <span class="mt-0.5 block text-[13px] text-suave lg:text-sm"
+                    >{{ t.vaga.empresa }} · {{ t.vaga.cargo }}</span
+                  >
+                </span>
+                <span
+                  class="shrink-0 rounded-full border-2 border-preto px-2.5 py-1 text-[13px] font-semibold whitespace-nowrap"
+                  [class.bg-rosa]="t.urgente"
+                  >{{ t.quando }}</span
+                >
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="rounded-marca border-2 border-dashed border-preto/45 p-4 text-suave">
+          Nada pra fazer nos próximos dias. Bom momento para analisar vagas novas.
+        </p>
+      }
+    </section>
+
+    <section
+      appCard
+      class="bg-bege px-3 py-1 shadow-dura lg:col-start-2 lg:row-start-4 lg:px-4 lg:py-2"
+    >
+      <h2 class="titulo mt-2 mb-1 text-xl">Últimas analisadas</h2>
+      <ul>
+        @for (v of ultimas(); track v.id) {
+          <li class="border-b-2 border-dashed border-preto/25 last:border-0">
+            <a
+              class="flex min-h-[60px] items-center justify-between gap-2"
+              [routerLink]="['/vagas', v.id]"
+            >
+              <span class="min-w-0">
+                <span class="block text-[15px] font-bold">{{ v.empresa }}</span>
+                <span class="block text-[13px] text-suave">{{ v.cargo }}</span>
+              </span>
+              <span
+                class="shrink-0 rounded-full border-2 border-preto bg-white px-2.5 py-1 text-[13px] font-semibold whitespace-nowrap"
+                [class.!bg-amarelo]="v.vale"
+                >{{ v.encaixe }}% · {{ v.vale ? 'Vale' : 'Encaixe baixo' }}</span
+              >
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="flex flex-col gap-2.5 lg:col-span-2 lg:gap-3">
+    <h2 class="titulo text-xl lg:text-2xl">Em breve</h2>
+    <ul class="flex flex-col gap-2 lg:flex-row lg:gap-3">
+      @for (item of emBreve; track item) {
+        <li
+          class="flex items-center gap-2.5 rounded-marca border-2 border-dashed border-preto/45 p-3 text-sm font-semibold text-suave lg:flex-1 lg:p-3.5"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+          {{ item }}
+        </li>
+      }
+    </ul>
+  </section>
+</main>
