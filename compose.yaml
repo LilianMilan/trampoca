@@ -1,0 +1,36 @@
+# Ambiente local: API + PostgreSQL. Suba com: docker compose up --build
+# As senhas aqui são só para desenvolvimento no seu computador. Em produção (AWS),
+# elas vêm de variáveis de ambiente/segredos, nunca do repositório.
+name: trampoca
+
+services:
+  banco:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: trampoca
+      POSTGRES_USER: trampoca
+      POSTGRES_PASSWORD: trampoca_local
+    ports:
+      - "5433:5432"
+    volumes:
+      - dados-banco:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trampoca -d trampoca"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Trampoca: Host=banco;Port=5432;Database=trampoca;Username=trampoca;Password=trampoca_local;Gss Encryption Mode=Disable
+      Banco__MigrarAoIniciar: "true"
+    ports:
+      - "5080:8080"
+    depends_on:
+      banco:
+        condition: service_healthy
+
+volumes:
+  dados-banco:
