@@ -1,0 +1,101 @@
+<div class="flex flex-col gap-[18px]" [formGroup]="form()">
+  <div class="grid grid-cols-2 gap-3">
+    @for (
+      p of [
+        { id: 'pretensaoClt', texto: 'Pretensão CLT' },
+        { id: 'pretensaoPj', texto: 'Pretensão PJ' },
+      ];
+      track p.id
+    ) {
+      <app-campo [rotulo]="p.texto" [para]="p.id" [erro]="erro($any(p.id))">
+        <div class="relative">
+          <span
+            class="absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-suave"
+            aria-hidden="true"
+            >R$</span
+          >
+          <input
+            class="entrada pl-9!"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="100"
+            placeholder="por mês"
+            [id]="p.id"
+            [formControlName]="p.id"
+            [attr.aria-invalid]="!!erro($any(p.id))"
+            [attr.aria-describedby]="erro($any(p.id)) ? p.id + '-erro' : null"
+          />
+        </div>
+      </app-campo>
+    }
+  </div>
+
+  <app-campo rotulo="Modelo de trabalho" para="modelos" [grupo]="true" [erro]="erro('modelos')">
+    <app-seletor-opcoes
+      formControlName="modelos"
+      aria-labelledby="modelos-rotulo"
+      [opcoes]="modelosTrabalho"
+      [multiplo]="true"
+      [attr.aria-describedby]="erro('modelos') ? 'modelos-erro' : null"
+    />
+  </app-campo>
+
+  @if (mostraCidades()) {
+    <app-campo
+      [rotulo]="mostraDias() ? 'Cidades aceitas para híbrido' : 'Cidades aceitas'"
+      para="cidades"
+      [erro]="erro('cidades')"
+    >
+      <app-campo-etiquetas
+        idEntrada="cidades"
+        placeholder="+ cidade"
+        formControlName="cidades"
+        [invalido]="!!erro('cidades')"
+        [descricao]="erro('cidades') ? 'cidades-erro' : null"
+      />
+    </app-campo>
+  }
+
+  @if (mostraDias()) {
+    <app-campo
+      rotulo="Máximo de dias presenciais por semana"
+      para="dias"
+      [grupo]="true"
+      [erro]="erro('dias')"
+    >
+      <app-seletor-opcoes
+        formControlName="maxDiasPresenciais"
+        aria-labelledby="dias-rotulo"
+        [opcoes]="dias"
+        [esticar]="true"
+        [attr.aria-describedby]="erro('dias') ? 'dias-erro' : null"
+      />
+    </app-campo>
+  }
+
+  <app-campo rotulo="Nível de inglês" para="ingles" [grupo]="true" [erro]="erro('ingles')">
+    <app-seletor-opcoes
+      formControlName="ingles"
+      aria-labelledby="ingles-rotulo"
+      [opcoes]="niveisIngles"
+      [attr.aria-describedby]="erro('ingles') ? 'ingles-erro' : null"
+    />
+  </app-campo>
+
+  <app-campo rotulo='Mostrar "Vale se candidatar" a partir de' para="corte">
+    <div class="flex items-center gap-3">
+      <input
+        id="corte"
+        type="range"
+        min="40"
+        max="90"
+        step="5"
+        class="h-11 flex-1 accent-rosa"
+        formControlName="corte"
+        [attr.aria-valuetext]="c().corte.value + ' por cento'"
+      />
+      <span class="titulo w-16 text-right text-2xl" aria-hidden="true">{{ c().corte.value }}%</span>
+    </div>
+  </app-campo>
+</div>

@@ -1,0 +1,50 @@
+<main class="mx-auto max-w-[1200px] px-5 pt-4 pb-8 lg:px-8 lg:pt-8 lg:pb-16">
+  <form
+    novalidate
+    class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6"
+    (ngSubmit)="salvar()"
+    (submit)="$event.preventDefault(); salvar()"
+  >
+    <div>
+      <h1 class="titulo text-[32px] lg:text-[44px]">Meu perfil</h1>
+      <p class="mt-1 text-[15px] text-suave lg:mt-1.5 lg:text-[17px]">
+        É daqui que sai o encaixe de cada vaga.
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-5 lg:col-start-1 lg:row-start-2 lg:gap-6">
+      <section class="flex flex-col gap-2.5">
+        <h2 class="titulo text-xl lg:sr-only">Seu CV</h2>
+        <app-bloco-curriculo
+          [curriculo]="curriculo()"
+          [lendo]="lendo()"
+          (escolheu)="trocarCurriculo($event)"
+        />
+      </section>
+
+      <section appCard class="flex flex-col gap-4 bg-bege p-4 shadow-dura lg:p-5">
+        <h2 class="titulo text-xl lg:text-[22px]">O que a IA entendeu</h2>
+        <app-secao-dados [form]="form.controls.dados" [tentativas]="tentativas()" />
+      </section>
+    </div>
+
+    <section
+      appCard
+      class="flex flex-col gap-4 bg-bege p-4 shadow-dura lg:col-start-2 lg:row-start-2 lg:self-start lg:p-5"
+    >
+      <h2 class="titulo text-xl lg:text-[22px]">Preferências</h2>
+      <app-secao-preferencias [form]="form.controls.preferencias" [tentativas]="tentativas()" />
+    </section>
+
+    <div
+      class="flex flex-col gap-2 lg:col-start-2 lg:row-start-1 lg:flex-row-reverse lg:items-end lg:justify-start lg:gap-4 lg:self-end"
+    >
+      <button appBotao type="submit" class="lg:min-w-40" [disabled]="salvando() || lendo()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+      <p role="status" class="text-center text-sm font-semibold empty:hidden lg:text-right">
+        {{ aviso() }}
+      </p>
+    </div>
+  </form>
+</main>
