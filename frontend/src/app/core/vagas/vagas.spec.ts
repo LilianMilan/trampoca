@@ -1,0 +1,65 @@
+import { TestBed } from '@angular/core/testing';
+import { AGORA } from '../tempo/agora';
+import { veredito } from './vaga';
+import { Vagas } from './vagas';
+
+describe('Vagas', () => {
+  const agora = new Date(2027, 0, 4, 9);
+  let vagas: Vagas;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [{ provide: AGORA, useValue: () => agora }] });
+    vagas = TestBed.inject(Vagas);
+  });
+
+  it('resume as vagas por etapa', () => {
+    expect(vagas.resumo()).toEqual({
+      analisadas: 10,
+      candidatadas: 7,
+      emEntrevista: 2,
+      encerradas: 2,
+      emAndamento: 5,
+    });
+  });
+
+  it('lista as tarefas da mais urgente para a menos urgente', () => {
+    expect(vagas.tarefas().map((t) => t.titulo)).toEqual([
+      'Mandar follow-up para a Ana',
+      'Entrevista técnica',
+      'Follow-up com o RH',
+      'Prazo do teste técnico',
+      'Retorno do RH',
+    ]);
+  });
+
+  it('ignora lembretes de vagas encerradas e muito distantes', () => {
+    const [base] = vagas.lista();
+    const lembrete = (dias: number) => ({
+      titulo: `em ${dias} dias`,
+      data: new Date(2027, 0, 4 + dias),
+      comHora: false,
+    });
+    vagas.substituir([
+      { ...base, id: 1, lembretes: [lembrete(1), lembrete(30)] },
+      { ...base, id: 2, etapa: 'encerrada', lembretes: [lembrete(0)] },
+    ]);
+
+    expect(vagas.tarefas().map((t) => t.titulo)).toEqual(['em 1 dias']);
+  });
+
+  it('mostra as 3 analisadas mais recentes', () => {
+    expect(vagas.ultimasAnalisadas().map((v) => v.empresa)).toEqual([
+      'Agro Jatobá',
+      'Banco Caju',
+      'Mercado Ingá',
+    ]);
+  });
+});
+
+describe('veredito', () => {
+  it('diz que vale a partir do corte', () => {
+    expect(veredito(65)).toBe('vale');
+    expect(veredito(64)).toBe('baixo');
+    expect(veredito(64, 60)).toBe('vale');
+  });
+});
