@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Trampoca.Api/Trampoca.Api.csproj" />
+    <Project Path="src/Trampoca.Domain/Trampoca.Domain.csproj" />
+    <Project Path="src/Trampoca.Infrastructure/Trampoca.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Trampoca.Tests/Trampoca.Tests.csproj" />
+  </Folder>
+</Solution>

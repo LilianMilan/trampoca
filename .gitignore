@@ -7,3 +7,10 @@
 # Sistema
 .DS_Store
 Thumbs.db
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/

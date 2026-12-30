@@ -1,0 +1,20 @@
+# Para testar a API pelo editor (VS Code com a extensão REST Client, ou Visual Studio).
+@api = http://localhost:5080
+
+GET {{api}}/health
+
+###
+GET {{api}}/api/vagas
+
+###
+# @name criar
+POST {{api}}/api/vagas
+Content-Type: application/json
+
+{ "empresa": "Agro Jatobá", "cargo": "Dev Angular Pleno", "encaixe": 69 }
+
+###
+PATCH {{api}}/api/vagas/{{criar.response.body.$.id}}/etapa
+Content-Type: application/json
+
+{ "etapa": "candidatei" }

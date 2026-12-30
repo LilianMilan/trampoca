@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <!-- O xUnit v3 roda os testes como um executável. -->
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Trampoca.Api\Trampoca.Api.csproj" />
+    <ProjectReference Include="..\..\src\Trampoca.Domain\Trampoca.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Trampoca.Infrastructure\Trampoca.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
