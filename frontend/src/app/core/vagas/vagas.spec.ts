@@ -62,6 +62,39 @@ describe('Vagas', () => {
     expect(vagas.ultimasAnalisadas()[0].empresa).toBe('Caju');
   });
 
+  describe('mover', () => {
+    const ids = (etapa: string) =>
+      vagas
+        .lista()
+        .filter((v) => v.etapa === etapa)
+        .map((v) => v.id);
+
+    it('leva a vaga para o fim de outra etapa', () => {
+      vagas.mover(1, 'entrevista');
+
+      expect(ids('quero-aplicar')).toEqual([2, 3]);
+      expect(ids('entrevista')).toEqual([7, 8, 1]);
+    });
+
+    it('coloca antes de um cartão escolhido', () => {
+      vagas.mover(1, 'entrevista', 8);
+
+      expect(ids('entrevista')).toEqual([7, 1, 8]);
+    });
+
+    it('reordena dentro da mesma etapa', () => {
+      vagas.mover(3, 'quero-aplicar', 1);
+
+      expect(ids('quero-aplicar')).toEqual([3, 1, 2]);
+    });
+
+    it('funciona para etapa vazia', () => {
+      vagas.mover(4, 'proposta');
+
+      expect(ids('proposta')).toEqual([4]);
+    });
+  });
+
   it('mostra as 3 analisadas mais recentes', () => {
     expect(vagas.ultimasAnalisadas().map((v) => v.empresa)).toEqual([
       'Agro Jatobá',

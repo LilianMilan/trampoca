@@ -2,7 +2,7 @@ import { computed, inject, Injectable, linkedSignal } from '@angular/core';
 import { Auth } from '../auth/auth';
 import { Analise } from '../encaixe/analise';
 import { AGORA, diasAte } from '../tempo/agora';
-import { Lembrete, Vaga } from './vaga';
+import { Etapa, Lembrete, Vaga } from './vaga';
 import { vagasDeExemplo } from './vagas-exemplo';
 
 export interface Tarefa extends Lembrete {
@@ -70,6 +70,25 @@ export class Vagas {
     };
     this._lista.set([...lista, vaga]);
     return vaga;
+  }
+
+  /**
+   * Muda a vaga de etapa e de posição. `antesDe` é o id do cartão que vai ficar logo depois;
+   * sem ele, a vaga vai para o fim da etapa. Vai virar um PATCH na API.
+   */
+  mover(id: number, etapa: Etapa, antesDe: number | null = null): void {
+    const lista = [...this._lista()];
+    const origem = lista.findIndex((v) => v.id === id);
+    if (origem === -1) return;
+    const [vaga] = lista.splice(origem, 1);
+
+    let destino = antesDe === null ? -1 : lista.findIndex((v) => v.id === antesDe);
+    if (destino === -1) {
+      const ultimaDaEtapa = lista.map((v) => v.etapa).lastIndexOf(etapa);
+      destino = ultimaDaEtapa === -1 ? lista.length : ultimaDaEtapa + 1;
+    }
+    lista.splice(destino, 0, { ...vaga, etapa });
+    this._lista.set(lista);
   }
 
   /** Só para testes e demonstração, até existir a API. */
