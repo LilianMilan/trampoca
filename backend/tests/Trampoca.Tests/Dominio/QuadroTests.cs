@@ -8,11 +8,15 @@ public class QuadroTests
     private static readonly DateTimeOffset Ontem = new(2027, 1, 3, 12, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset Agora = Ontem.AddDays(1);
 
+    private static readonly Guid Conta = Guid.CreateVersion7();
+
     private readonly List<Vaga> _vagas = [];
 
-    private Vaga Nova(string empresa, Etapa etapa = Etapa.QueroAplicar)
+    private Vaga Nova(string empresa, Etapa etapa = Etapa.QueroAplicar, Guid? conta = null)
     {
-        var vaga = Vaga.Criar(empresa, "Dev", 70, Quadro.ProximaPosicao(_vagas.Where(v => v.Etapa == Etapa.QueroAplicar)), Ontem);
+        var dona = conta ?? Conta;
+        var coluna = _vagas.Where(v => v.Etapa == Etapa.QueroAplicar && v.UsuarioId == dona);
+        var vaga = Vaga.Criar(dona, empresa, "Dev", 70, Quadro.ProximaPosicao(coluna), Ontem);
         _vagas.Add(vaga);
         if (etapa != Etapa.QueroAplicar)
         {
@@ -21,8 +25,8 @@ public class QuadroTests
         return vaga;
     }
 
-    private string[] Coluna(Etapa etapa) =>
-        [.. _vagas.Where(v => v.Etapa == etapa).OrderBy(v => v.Posicao).Select(v => v.Empresa)];
+    private string[] Coluna(Etapa etapa, Guid? conta = null) =>
+        [.. _vagas.Where(v => v.Etapa == etapa && v.UsuarioId == (conta ?? Conta)).OrderBy(v => v.Posicao).Select(v => v.Empresa)];
 
     [Fact]
     public void Leva_a_vaga_para_o_fim_de_outra_etapa()
@@ -84,6 +88,21 @@ public class QuadroTests
         Quadro.Mover(jatoba, Etapa.Entrevista, caju.Id, _vagas, Agora);
 
         Assert.Equal(["Pitanga", "Jatobá"], Coluna(Etapa.Entrevista));
+    }
+
+    [Fact]
+    public void Nao_mexe_na_ordem_das_vagas_de_outra_conta()
+    {
+        var outraConta = Guid.CreateVersion7();
+        var jatoba = Nova("Jatobá");
+        Nova("Umbu", Etapa.Entrevista, outraConta);
+        Nova("Baru", Etapa.Entrevista, outraConta);
+
+        Quadro.Mover(jatoba, Etapa.Entrevista, null, _vagas, Agora);
+
+        // Na coluna dela, a vaga é a primeira (posição 0), e a outra conta continua igual.
+        Assert.Equal(0, jatoba.Posicao);
+        Assert.Equal(["Umbu", "Baru"], Coluna(Etapa.Entrevista, outraConta));
     }
 
     [Fact]

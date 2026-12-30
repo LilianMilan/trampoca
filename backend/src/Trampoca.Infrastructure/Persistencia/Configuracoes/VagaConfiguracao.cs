@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Trampoca.Domain.Usuarios;
 using Trampoca.Domain.Vagas;
 
 namespace Trampoca.Infrastructure.Persistencia.Configuracoes;
@@ -19,7 +20,10 @@ internal sealed class VagaConfiguracao : IEntityTypeConfiguration<Vaga>
         // Guarda "Entrevista" em vez de 3: dá para ler o banco e reordenar o enum sem estragar dados.
         vaga.Property(v => v.Etapa).HasConversion<string>().HasMaxLength(20);
 
-        vaga.HasIndex(v => new { v.Etapa, v.Posicao });
+        // Apagar a conta apaga as vagas dela.
+        vaga.HasOne<Usuario>().WithMany().HasForeignKey(v => v.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+        // Toda consulta começa pela dona: "as vagas da Ana, na coluna X, em ordem".
+        vaga.HasIndex(v => new { v.UsuarioId, v.Etapa, v.Posicao });
 
         // A linha do tempo fica numa coluna jsonb da própria vaga: sempre lida junto com ela.
         vaga.OwnsMany(v => v.LinhaDoTempo, evento => evento.ToJson());

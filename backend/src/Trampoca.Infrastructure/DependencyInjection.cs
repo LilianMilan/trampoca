@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Trampoca.Infrastructure.Persistencia;
+using Trampoca.Infrastructure.Seguranca;
 
 namespace Trampoca.Infrastructure;
 
@@ -16,6 +17,7 @@ public static class DependencyInjection
                 ?? throw new InvalidOperationException("Falta a connection string 'Trampoca'.");
             options.UseNpgsql(conexao).UseSnakeCaseNamingConvention();
         });
+        services.AddSingleton<HashDeSenha>();
         return services;
     }
 }

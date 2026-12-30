@@ -11,6 +11,10 @@ public sealed class Vaga
     private readonly List<Evento> _linhaDoTempo = [];
 
     public Guid Id { get; private set; }
+
+    /// <summary>A conta dona da vaga. Nenhuma outra conta vê nem mexe nela.</summary>
+    public Guid UsuarioId { get; private set; }
+
     public string Empresa { get; private set; } = "";
     public string Cargo { get; private set; } = "";
     public Etapa Etapa { get; private set; }
@@ -29,8 +33,19 @@ public sealed class Vaga
     private Vaga() { }
 
     /// <summary>Vaga nova sempre começa em "Quero aplicar", no fim da coluna.</summary>
-    public static Vaga Criar(string empresa, string cargo, int encaixe, int posicao, DateTimeOffset agora)
+    public static Vaga Criar(
+        Guid usuarioId,
+        string empresa,
+        string cargo,
+        int encaixe,
+        int posicao,
+        DateTimeOffset agora)
     {
+        if (usuarioId == Guid.Empty)
+        {
+            throw new DominioException("A vaga precisa estar ligada a uma conta.");
+        }
+
         if (encaixe is < 0 or > 100)
         {
             throw new DominioException("O encaixe vai de 0 a 100.");
@@ -40,6 +55,7 @@ public sealed class Vaga
         {
             // Guid v7 começa pela data: único, difícil de adivinhar e bom para índice no banco.
             Id = Guid.CreateVersion7(agora),
+            UsuarioId = usuarioId,
             Empresa = Texto(empresa, "empresa"),
             Cargo = Texto(cargo, "vaga"),
             Etapa = Etapa.QueroAplicar,

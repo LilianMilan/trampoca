@@ -22,6 +22,43 @@ namespace Trampoca.Infrastructure.Persistencia.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Trampoca.Domain.Usuarios.Usuario", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("nome");
+
+                    b.Property<string>("SenhaHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("senha_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_usuarios");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_usuarios_email");
+
+                    b.ToTable("usuarios", (string)null);
+                });
+
             modelBuilder.Entity("Trampoca.Domain.Vagas.Vaga", b =>
                 {
                     b.Property<Guid>("Id")
@@ -58,17 +95,28 @@ namespace Trampoca.Infrastructure.Persistencia.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("posicao");
 
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("usuario_id");
+
                     b.HasKey("Id")
                         .HasName("pk_vagas");
 
-                    b.HasIndex("Etapa", "Posicao")
-                        .HasDatabaseName("ix_vagas_etapa_posicao");
+                    b.HasIndex("UsuarioId", "Etapa", "Posicao")
+                        .HasDatabaseName("ix_vagas_usuario_id_etapa_posicao");
 
                     b.ToTable("vagas", (string)null);
                 });
 
             modelBuilder.Entity("Trampoca.Domain.Vagas.Vaga", b =>
                 {
+                    b.HasOne("Trampoca.Domain.Usuarios.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_vagas_usuarios_usuario_id");
+
                     b.OwnsMany("Trampoca.Domain.Vagas.Evento", "LinhaDoTempo", b1 =>
                         {
                             b1.Property<Guid>("VagaId");

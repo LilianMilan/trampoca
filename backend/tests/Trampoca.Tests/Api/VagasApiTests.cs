@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Trampoca.Api.Vagas;
 using Trampoca.Domain.Vagas;
@@ -10,15 +9,16 @@ namespace Trampoca.Tests.Api;
 
 public class VagasApiTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLifetime
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
-    {
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.KebabCaseLower) },
-    };
+    private static readonly JsonSerializerOptions Json = ApiFixture.Json;
 
-    private readonly HttpClient _http = api.CreateClient();
+    private HttpClient _http = null!;
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    public async ValueTask InitializeAsync() => await api.LimparBancoAsync();
+    public async ValueTask InitializeAsync()
+    {
+        await api.LimparBancoAsync();
+        (_http, _) = await api.ClienteLogadoAsync("ana@email.com", Ct);
+    }
 
     public ValueTask DisposeAsync()
     {
@@ -84,7 +84,7 @@ public class VagasApiTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLi
     public async Task Mover_registra_na_linha_do_tempo_e_fica_salvo()
     {
         var vaga = await CriarAsync("Fintech Arara");
-        api.Relogio.Advance(TimeSpan.FromDays(2));
+        api.Relogio.Advance(TimeSpan.FromHours(2));
 
         var resposta = await MoverAsync(vaga.Id, new { etapa = Etapa.Candidatei });
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
@@ -135,9 +135,36 @@ public class VagasApiTests(ApiFixture api) : IClassFixture<ApiFixture>, IAsyncLi
     }
 
     [Fact]
-    public async Task Health_check_confere_o_banco()
+    public async Task Uma_conta_nao_ve_nem_mexe_nas_vagas_de_outra()
     {
-        var resposta = await _http.GetAsync("/health", Ct);
+        var daAna = await CriarAsync("Agro Jatobá");
+        var (bia, _) = await api.ClienteLogadoAsync("bia@email.com", Ct);
+        using var _ = bia;
+
+        Assert.Empty((await bia.GetFromJsonAsync<List<VagaResposta>>("/api/vagas", Json, Ct))!);
+        // 404, e não 403: para a outra conta, a vaga nem existe.
+        Assert.Equal(HttpStatusCode.NotFound, (await bia.GetAsync($"/api/vagas/{daAna.Id}", Ct)).StatusCode);
+        var mover = await bia.PatchAsJsonAsync($"/api/vagas/{daAna.Id}/etapa", new { etapa = Etapa.Encerrada }, Json, Ct);
+        Assert.Equal(HttpStatusCode.NotFound, mover.StatusCode);
+
+        Assert.Equal(Etapa.QueroAplicar, (await ListarAsync()).Single().Etapa);
+    }
+
+    [Fact]
+    public async Task Sem_token_as_vagas_ficam_fechadas()
+    {
+        using var semLogin = api.CreateClient();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await semLogin.GetAsync("/api/vagas", Ct)).StatusCode);
+        var criar = await semLogin.PostAsJsonAsync("/api/vagas", new { empresa = "Caju", cargo = "Dev", encaixe = 50 }, Json, Ct);
+        Assert.Equal(HttpStatusCode.Unauthorized, criar.StatusCode);
+    }
+
+    [Fact]
+    public async Task Health_check_confere_o_banco_sem_pedir_login()
+    {
+        using var semLogin = api.CreateClient();
+        var resposta = await semLogin.GetAsync("/health", Ct);
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         Assert.Equal("Healthy", await resposta.Content.ReadAsStringAsync(Ct));

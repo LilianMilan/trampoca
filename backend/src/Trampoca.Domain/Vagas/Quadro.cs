@@ -19,8 +19,9 @@ public static class Quadro
         IEnumerable<Vaga> vagasDoDestino,
         DateTimeOffset agora)
     {
+        // Só a coluna da mesma conta: a ordem de uma pessoa não mexe na de outra.
         var coluna = vagasDoDestino
-            .Where(v => v.Id != vaga.Id && v.Etapa == destino)
+            .Where(v => v.Id != vaga.Id && v.Etapa == destino && v.UsuarioId == vaga.UsuarioId)
             .OrderBy(v => v.Posicao)
             .ToList();
 
