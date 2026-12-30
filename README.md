@@ -4,11 +4,11 @@
 
 App web para devs pleno e sênior se recolocarem depois de um layoff. A pessoa cola uma vaga e ela vira um cartão num quadro, com análise de encaixe, respostas para formulários, acompanhamento e preparo para a entrevista.
 
-**Em construção.** Hoje existe a tela Entrar / Criar conta, com login simulado (ainda sem back-end).
+**Em construção.** Hoje existem a tela Entrar / Criar conta e o Início, com login simulado e dados de exemplo (ainda sem back-end).
 
 ## Tecnologias
 
-- **Em uso:** Angular 22, TypeScript, Tailwind CSS 4, RxJS, Vitest
+- **Em uso:** Angular 22, Angular CDK, TypeScript, Tailwind CSS 4, RxJS, Vitest
 - **Planejadas:** .NET 10, EF Core, PostgreSQL, RabbitMQ, OpenAI, Docker, GitHub Actions, AWS
 
 ## Como rodar
