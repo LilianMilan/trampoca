@@ -35,3 +35,8 @@ export function quando(data: Date, agora: Date, comHora = false): string {
   const minutos = data.getMinutes();
   return `${texto}, ${data.getHours()}h${minutos ? String(minutos).padStart(2, '0') : ''}`;
 }
+
+/** "03/12". */
+export function dataCurta(data: Date): string {
+  return data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+}

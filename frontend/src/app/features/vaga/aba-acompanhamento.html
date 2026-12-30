@@ -1,0 +1,226 @@
+<div class="flex flex-col gap-5">
+  <section appCard class="flex flex-col gap-3 bg-white p-4 shadow-dura" aria-labelledby="t-linha">
+    <h2 id="t-linha" class="titulo text-xl">Linha do tempo</h2>
+    <ol class="flex flex-col">
+      @for (evento of vaga().linhaDoTempo; track $index; let ultimo = $last) {
+        <li class="relative flex gap-3 pb-4 last:pb-0">
+          <span
+            aria-hidden="true"
+            class="relative z-10 mt-1 size-3.5 shrink-0 rounded-full border-2 border-preto"
+            [class]="ultimo ? 'bg-rosa' : 'bg-amarelo'"
+          ></span>
+          @if (!ultimo) {
+            <span
+              aria-hidden="true"
+              class="absolute top-4 bottom-0 left-[6px] w-0.5 bg-preto"
+            ></span>
+          }
+          <p class="flex flex-1 flex-wrap justify-between gap-x-3 text-sm">
+            <span class="font-semibold">{{ evento.titulo }}</span>
+            <span class="text-suave">{{ dataCurta(evento.data) }}</span>
+          </p>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section appCard class="flex flex-col gap-3 bg-white p-4 shadow-dura" aria-labelledby="t-recr">
+    <h2 id="t-recr" class="titulo text-xl">Recrutadores</h2>
+    @if (vaga().recrutadores.length) {
+      <ul class="flex flex-col gap-2">
+        @for (r of vaga().recrutadores; track r.id) {
+          <li
+            class="flex items-center justify-between gap-3 rounded-campo border-2 border-preto bg-creme px-3 py-2"
+          >
+            <div class="min-w-0 text-sm">
+              <p class="font-bold">{{ r.nome }}</p>
+              @if (r.papel || r.contato) {
+                <p class="break-words text-suave">
+                  {{ r.papel }}{{ r.papel && r.contato ? ' · ' : '' }}{{ r.contato }}
+                </p>
+              }
+            </div>
+            <button
+              type="button"
+              class="min-h-10 shrink-0 px-2 text-[13px] font-semibold underline"
+              [attr.aria-label]="'Remover ' + r.nome"
+              (click)="removerRecrutador(r.id, r.nome)"
+            >
+              Remover
+            </button>
+          </li>
+        }
+      </ul>
+    } @else if (!novoRecrutador()) {
+      <p class="text-sm text-suave">Anote quem fala com você nesse processo.</p>
+    }
+
+    @if (novoRecrutador()) {
+      <form
+        class="flex flex-col gap-3 border-t-2 border-dashed border-preto/25 pt-3"
+        aria-label="Novo recrutador"
+        [formGroup]="formRecrutador"
+        (ngSubmit)="adicionarRecrutador()"
+      >
+        <app-campo rotulo="Nome" para="recrutador-nome" [erro]="erroRecrutador()">
+          <input
+            id="recrutador-nome"
+            class="entrada"
+            formControlName="nome"
+            autocomplete="off"
+            [attr.aria-invalid]="!!erroRecrutador()"
+            [attr.aria-describedby]="erroRecrutador() ? 'recrutador-nome-erro' : null"
+          />
+        </app-campo>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <app-campo rotulo="Papel (opcional)" para="recrutador-papel">
+            <input
+              id="recrutador-papel"
+              class="entrada"
+              placeholder="Ex.: Tech Recruiter"
+              formControlName="papel"
+            />
+          </app-campo>
+          <app-campo rotulo="Contato (opcional)" para="recrutador-contato">
+            <input
+              id="recrutador-contato"
+              class="entrada"
+              placeholder="E-mail, telefone ou LinkedIn"
+              formControlName="contato"
+            />
+          </app-campo>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button appBotao type="submit">Adicionar</button>
+          <button
+            type="button"
+            class="min-h-11 font-semibold underline"
+            (click)="fecharRecrutador()"
+          >
+            Cancelar
+          </button>
+        </div>
+      </form>
+    } @else {
+      <button
+        type="button"
+        class="min-h-11 self-start rounded-campo border-2 border-preto bg-white px-3.5 text-sm font-semibold hover:bg-creme"
+        (click)="novoRecrutador.set(true)"
+      >
+        + Recrutador
+      </button>
+    }
+  </section>
+</div>
+
+<div class="flex flex-col gap-5">
+  <section appCard class="flex flex-col gap-3 bg-white p-4 shadow-dura" aria-labelledby="t-prazos">
+    <h2 id="t-prazos" class="titulo text-xl">Prazos e lembretes</h2>
+    @if (lembretes().length) {
+      <ul class="flex flex-col gap-2">
+        @for (item of lembretes(); track $index) {
+          <li
+            class="flex items-center justify-between gap-3 rounded-campo border-2 border-preto px-3 py-2 text-sm"
+            [class]="item.urgente ? 'bg-rosa-claro' : 'bg-creme'"
+          >
+            <p>
+              <strong>{{ item.lembrete.titulo }}</strong> · {{ item.quando }}
+            </p>
+            <button
+              type="button"
+              class="min-h-10 shrink-0 rounded-campo border-2 border-preto bg-white px-3 text-[13px] font-semibold hover:bg-amarelo"
+              [attr.aria-label]="'Concluir: ' + item.lembrete.titulo"
+              (click)="concluir(item.lembrete)"
+            >
+              Concluir
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="text-sm text-suave">Nada marcado. Que tal um follow-up?</p>
+    }
+
+    <div class="flex flex-col gap-2 border-t-2 border-dashed border-preto/25 pt-3">
+      <p id="t-followup" class="text-[13px] font-bold">Novo follow-up em:</p>
+      <div class="flex flex-wrap gap-2" role="group" aria-labelledby="t-followup">
+        @for (dias of [3, 5, 7]; track dias) {
+          <button
+            type="button"
+            class="min-h-10 rounded-campo border-2 border-preto bg-white px-3 text-[13px] font-semibold hover:bg-amarelo"
+            (click)="followUpEm(dias)"
+          >
+            {{ dias }} dias
+          </button>
+        }
+        @if (!novoLembrete()) {
+          <button
+            type="button"
+            class="min-h-10 px-2 text-[13px] font-semibold underline"
+            (click)="novoLembrete.set(true)"
+          >
+            Outro lembrete
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (novoLembrete()) {
+      <form
+        class="flex flex-col gap-3"
+        aria-label="Novo lembrete"
+        [formGroup]="formLembrete"
+        (ngSubmit)="adicionarLembrete()"
+      >
+        <app-campo rotulo="O que lembrar" para="lembrete-titulo" [erro]="erroLembrete('titulo')">
+          <input
+            id="lembrete-titulo"
+            class="entrada"
+            placeholder="Ex.: Entrevista técnica"
+            formControlName="titulo"
+            [attr.aria-invalid]="!!erroLembrete('titulo')"
+            [attr.aria-describedby]="erroLembrete('titulo') ? 'lembrete-titulo-erro' : null"
+          />
+        </app-campo>
+        <div class="grid grid-cols-2 gap-3">
+          <app-campo rotulo="Dia" para="lembrete-dia" [erro]="erroLembrete('dia')">
+            <input
+              id="lembrete-dia"
+              type="date"
+              class="entrada"
+              formControlName="dia"
+              [attr.aria-invalid]="!!erroLembrete('dia')"
+              [attr.aria-describedby]="erroLembrete('dia') ? 'lembrete-dia-erro' : null"
+            />
+          </app-campo>
+          <app-campo rotulo="Hora (opcional)" para="lembrete-hora">
+            <input id="lembrete-hora" type="time" class="entrada" formControlName="hora" />
+          </app-campo>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button appBotao type="submit">Marcar lembrete</button>
+          <button type="button" class="min-h-11 font-semibold underline" (click)="fecharLembrete()">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    }
+  </section>
+
+  <section class="flex flex-col gap-1.5">
+    <div class="flex items-baseline justify-between">
+      <label for="notas" class="text-[13px] font-bold">Anotações</label>
+      <span class="text-[13px] text-suave">{{
+        estadoNotas() === 'pendente' ? 'Salvando...' : 'Salvo'
+      }}</span>
+    </div>
+    <textarea
+      id="notas"
+      class="entrada min-h-32 resize-y [field-sizing:content]"
+      placeholder="O que falaram na conversa, próximos passos, faixa salarial que comentaram..."
+      [formControl]="notas"
+    ></textarea>
+  </section>
+</div>
+
+<p class="sr-only" aria-live="polite">{{ anuncio() }}</p>

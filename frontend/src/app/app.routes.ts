@@ -3,9 +3,7 @@ import { autenticadoGuard } from './core/auth/autenticado-guard';
 import { Shell } from './core/layout/shell';
 import { perfilCompletoGuard, semPerfilGuard } from './core/perfil/perfil-guards';
 import { alteracoesGuard } from './features/perfil/alteracoes-guard';
-
-const emConstrucao = () =>
-  import('./features/em-construcao/em-construcao').then((m) => m.EmConstrucao);
+import { tituloDaVaga } from './features/vaga/titulo-da-vaga';
 
 export const routes: Routes = [
   {
@@ -48,9 +46,8 @@ export const routes: Routes = [
       },
       {
         path: 'vagas/:id',
-        title: 'Vaga | Trampoca',
-        loadComponent: emConstrucao,
-        data: { tela: 'Cartão da vaga' },
+        title: tituloDaVaga,
+        loadComponent: () => import('./features/vaga/pagina-vaga').then((m) => m.PaginaVaga),
       },
     ],
   },

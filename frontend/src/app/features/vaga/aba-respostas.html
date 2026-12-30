@@ -1,0 +1,83 @@
+<div class="flex flex-col gap-4">
+  @if (adicionando()) {
+    <form
+      appCard
+      class="flex flex-col gap-3 bg-white p-4 shadow-dura"
+      aria-label="Nova pergunta"
+      [formGroup]="form"
+      (ngSubmit)="adicionar()"
+    >
+      <app-campo rotulo="Pergunta do formulário" para="nova-pergunta" [erro]="erro('pergunta')">
+        <textarea
+          id="nova-pergunta"
+          rows="2"
+          class="entrada resize-none [field-sizing:content]"
+          placeholder="Ex.: Por que você quer trabalhar aqui?"
+          formControlName="pergunta"
+          [attr.aria-invalid]="!!erro('pergunta')"
+          [attr.aria-describedby]="erro('pergunta') ? 'nova-pergunta-erro' : null"
+        ></textarea>
+      </app-campo>
+      <app-campo rotulo="Limite de caracteres (se tiver)" para="limite" [erro]="erro('limite')">
+        <input
+          id="limite"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          class="entrada sm:w-40"
+          placeholder="Ex.: 500"
+          formControlName="limite"
+          [attr.aria-invalid]="!!erro('limite')"
+          [attr.aria-describedby]="erro('limite') ? 'limite-erro' : null"
+        />
+      </app-campo>
+      <div class="flex flex-wrap items-center gap-3">
+        <button appBotao type="submit">Adicionar pergunta</button>
+        <button type="button" class="min-h-11 font-semibold underline" (click)="cancelar()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  } @else {
+    <button
+      appBotao
+      id="botao-nova-pergunta"
+      type="button"
+      class="self-start"
+      (click)="abrirFormulario()"
+    >
+      + Colar pergunta do formulário
+    </button>
+  }
+
+  @for (resposta of vaga().respostas; track resposta.id) {
+    <app-resposta-item
+      [vagaId]="vaga().id"
+      [resposta]="resposta"
+      (remover)="remover(resposta.id)"
+    />
+  } @empty {
+    @if (!adicionando()) {
+      <section appCard class="flex flex-col gap-1.5 bg-bege p-5">
+        <h2 class="titulo text-xl">Nenhuma pergunta ainda</h2>
+        <p class="text-[15px]">
+          Cole aqui as perguntas do formulário de candidatura. Suas respostas ficam guardadas nesta
+          vaga, com o contador de caracteres.
+        </p>
+      </section>
+    }
+  }
+</div>
+
+<aside class="flex flex-col gap-3" aria-label="Dicas">
+  <section appCard class="flex flex-col gap-2 bg-white p-4 shadow-dura">
+    <h2 class="titulo text-lg">Antes de enviar</h2>
+    <ul class="flex list-disc flex-col gap-1.5 pl-5 text-sm">
+      <li>Fale do que você fez, com número quando der (tempo, %, usuários).</li>
+      <li>Cite algo desta empresa, para não parecer resposta copiada.</li>
+      <li>Respeite o limite: formulário costuma cortar o texto sem avisar.</li>
+    </ul>
+  </section>
+  <app-em-breve>rascunho da resposta com IA</app-em-breve>
+  <app-em-breve>respostas que se repetem (pretensão, disponibilidade)</app-em-breve>
+</aside>

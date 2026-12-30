@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { Title } from '@angular/platform-browser';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { firstValueFrom } from 'rxjs';
 import { routes } from './app.routes';
@@ -7,7 +8,9 @@ import { Auth } from './core/auth/auth';
 
 describe('rotas', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes, withComponentInputBinding())],
+    });
   });
 
   const url = () => TestBed.inject(Router).url;
@@ -57,8 +60,26 @@ describe('rotas', () => {
     const harness = await RouterTestingHarness.create('/quadro');
 
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Quadro');
-    expect(harness.routeNativeElement?.textContent).not.toContain(
-      'Essa tela chega numa próxima etapa',
+  });
+
+  it('abre o cartão da vaga na aba pedida pela URL', async () => {
+    await firstValueFrom(TestBed.inject(Auth).entrar({ email: 'ana@email.com', senha: 'segredo' }));
+
+    const harness = await RouterTestingHarness.create('/vagas/4?aba=respostas');
+    const tela = harness.routeNativeElement!;
+
+    expect(tela.querySelector('h1')?.textContent?.trim()).toBe('Dev Front-end Pleno');
+    expect(tela.querySelector('[aria-selected=true]')?.textContent?.trim()).toBe('Respostas');
+    expect(TestBed.inject(Title).getTitle()).toBe('Fintech Arara | Trampoca');
+  });
+
+  it('avisa quando a vaga não existe', async () => {
+    await firstValueFrom(TestBed.inject(Auth).entrar({ email: 'ana@email.com', senha: 'segredo' }));
+
+    const harness = await RouterTestingHarness.create('/vagas/999');
+
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
+      'Vaga não encontrada',
     );
   });
 

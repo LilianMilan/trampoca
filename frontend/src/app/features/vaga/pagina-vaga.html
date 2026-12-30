@@ -1,0 +1,98 @@
+<main class="mx-auto flex max-w-[1200px] flex-col gap-5 px-5 pt-4 pb-8 lg:px-8 lg:pt-8 lg:pb-16">
+  <a routerLink="/quadro" class="flex min-h-11 items-center self-start font-semibold underline">
+    ← Quadro
+  </a>
+
+  @if (vaga(); as vaga) {
+    <header class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+      <div class="min-w-0">
+        <p class="text-[15px] font-semibold text-suave">{{ vaga.empresa }}</p>
+        <h1 class="titulo text-[28px] leading-tight lg:text-[44px]">{{ vaga.cargo }}</h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class="flex min-h-11 items-center gap-2 rounded-campo border-2 border-preto bg-amarelo px-3.5 text-sm font-bold shadow-dura"
+          [cdkMenuTriggerFor]="menuEtapas"
+          [attr.aria-label]="'Etapa: ' + nomeDaEtapa() + '. Mudar etapa'"
+        >
+          {{ nomeDaEtapa() }} <span aria-hidden="true">▾</span>
+        </button>
+        <span
+          class="rounded-full border-2 border-preto px-3 py-1.5 text-sm font-bold"
+          [class]="vale() ? 'bg-amarelo' : 'bg-white'"
+        >
+          {{ vaga.encaixe }}% encaixe
+        </span>
+      </div>
+    </header>
+
+    <ng-template #menuEtapas>
+      <div
+        cdkMenu
+        class="mt-1 flex min-w-48 flex-col rounded-marca border-2 border-preto bg-white p-1.5 shadow-dura"
+      >
+        @for (etapa of etapas; track etapa.id) {
+          <button
+            cdkMenuItemRadio
+            type="button"
+            class="flex min-h-11 items-center gap-2 rounded-campo px-3 text-left text-sm font-semibold hover:bg-creme focus:bg-amarelo focus:outline-none aria-checked:font-extrabold"
+            [cdkMenuItemChecked]="etapa.id === vaga.etapa"
+            (cdkMenuItemTriggered)="mudarEtapa(etapa.id)"
+          >
+            <span aria-hidden="true" class="w-4">{{ etapa.id === vaga.etapa ? '✓' : '' }}</span>
+            {{ etapa.nome }}
+          </button>
+        }
+      </div>
+    </ng-template>
+
+    <div
+      role="tablist"
+      aria-label="Partes do cartão"
+      class="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:px-0"
+    >
+      @for (a of abas; track a.id) {
+        <button
+          type="button"
+          role="tab"
+          aria-controls="painel-aba"
+          class="min-h-11 shrink-0 rounded-campo border-2 border-preto bg-white px-3.5 text-sm font-semibold whitespace-nowrap aria-selected:bg-amarelo aria-selected:font-bold aria-selected:shadow-dura lg:px-5 lg:text-[15px]"
+          [id]="'aba-' + a.id"
+          [attr.aria-selected]="abaAberta() === a.id"
+          [attr.tabindex]="abaAberta() === a.id ? 0 : -1"
+          (click)="abrir(a.id)"
+          (keydown.arrowRight)="alternarAba(1)"
+          (keydown.arrowLeft)="alternarAba(-1)"
+        >
+          {{ a.nome }}
+        </button>
+      }
+    </div>
+
+    <section id="painel-aba" role="tabpanel" [attr.aria-labelledby]="'aba-' + abaAberta()">
+      @switch (abaAberta()) {
+        @case ('encaixe') {
+          <app-aba-encaixe [vaga]="vaga" [corte]="corte()" />
+        }
+        @case ('respostas') {
+          <app-aba-respostas [vaga]="vaga" />
+        }
+        @case ('acompanhamento') {
+          <app-aba-acompanhamento [vaga]="vaga" />
+        }
+        @case ('entrevista') {
+          <app-aba-entrevista [vaga]="vaga" />
+        }
+      }
+    </section>
+  } @else {
+    <section class="flex flex-col items-start gap-3 py-8">
+      <h1 class="titulo text-[32px] lg:text-[44px]">Vaga não encontrada</h1>
+      <p class="text-[15px] text-suave">Ela pode ter sido apagada, ou o link está errado.</p>
+      <a routerLink="/quadro" class="font-semibold underline">Voltar para o quadro</a>
+    </section>
+  }
+
+  <p class="sr-only" aria-live="polite">{{ anuncio() }}</p>
+</main>
