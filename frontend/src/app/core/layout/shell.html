@@ -13,9 +13,8 @@
     <nav aria-label="Menu principal" class="hidden flex-1 gap-1.5 lg:flex">
       @for (item of menu; track item.rota) {
         <a
-          class="flex min-h-11 items-center rounded-campo border-2 border-transparent px-3.5 text-[15px] font-semibold"
-          routerLinkActive="!border-preto bg-amarelo shadow-[2px_2px_0_#171717]"
-          ariaCurrentWhenActive="page"
+          class="flex min-h-11 items-center rounded-campo border-2 border-transparent px-3.5 text-[15px] font-semibold aria-[current]:border-preto aria-[current]:bg-amarelo aria-[current]:shadow-[2px_2px_0_#171717]"
+          [attr.aria-current]="atual(item)"
           [routerLink]="item.rota"
           >{{ item.texto }}</a
         >
@@ -57,9 +56,8 @@
       </a>
     }
     <a
-      class="flex min-h-12 min-w-16 flex-col items-center justify-center gap-0.5 rounded-campo border-2 border-transparent text-[11px] font-semibold"
-      routerLinkActive="!border-preto bg-amarelo"
-      ariaCurrentWhenActive="page"
+      class="flex min-h-12 min-w-16 flex-col items-center justify-center gap-0.5 rounded-campo border-2 border-transparent text-[11px] font-semibold aria-[current]:border-preto aria-[current]:bg-amarelo"
+      [attr.aria-current]="atual(item)"
       [routerLink]="item.rota"
     >
       <svg
