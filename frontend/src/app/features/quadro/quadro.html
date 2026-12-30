@@ -20,18 +20,14 @@
           (input)="busca.set($any($event.target).value)"
         />
       </div>
-      <div>
-        <label for="filtro" class="sr-only">Filtrar por encaixe</label>
-        <select
-          id="filtro"
-          class="entrada sm:w-56"
-          [value]="filtro()"
-          (change)="escolherFiltro($any($event.target).value)"
-        >
-          <option value="todas">Todo encaixe</option>
-          <option value="vale">Só o que vale ({{ corte() }}% ou mais)</option>
-        </select>
-      </div>
+      <app-menu-opcoes
+        idBotao="filtro"
+        class="sm:w-64"
+        rotulo="Filtrar por encaixe"
+        [opcoes]="filtros()"
+        [valor]="filtro()"
+        (escolher)="filtro.set($event)"
+      />
     </div>
   </div>
 

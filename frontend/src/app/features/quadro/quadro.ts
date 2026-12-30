@@ -17,6 +17,7 @@ import { AGORA, diasAte, quando } from '../../core/tempo/agora';
 import { ETAPAS, Etapa, Vaga, veredito } from '../../core/vagas/vaga';
 import { Vagas } from '../../core/vagas/vagas';
 import { Botao } from '../../shared/ui/botao';
+import { MenuOpcoes, OpcaoMenu } from '../../shared/ui/menu-opcoes';
 import { CartaoInfo, CartaoVaga } from './cartao-vaga';
 
 type Filtro = 'todas' | 'vale';
@@ -24,6 +25,7 @@ type Filtro = 'todas' | 'vale';
 @Component({
   selector: 'app-quadro',
   imports: [
+    MenuOpcoes,
     RouterLink,
     CdkDropListGroup,
     CdkDropList,
@@ -51,6 +53,10 @@ export class Quadro {
 
   protected readonly busca = signal('');
   protected readonly filtro = signal<Filtro>('todas');
+  protected readonly filtros = computed<OpcaoMenu<Filtro>[]>(() => [
+    { valor: 'todas', texto: 'Todo encaixe' },
+    { valor: 'vale', texto: `Só o que vale (${this.corte()}% ou mais)` },
+  ]);
   protected readonly etapaAberta = signal<Etapa>('candidatei');
   protected readonly anuncio = signal('');
   protected readonly vazio = computed(() => this.vagas.lista().length === 0);
@@ -103,10 +109,6 @@ export class Quadro {
     const proxima = ETAPAS[(i + direcao + ETAPAS.length) % ETAPAS.length].id;
     this.etapaAberta.set(proxima);
     document.getElementById(`aba-${proxima}`)?.focus();
-  }
-
-  protected escolherFiltro(valor: string): void {
-    this.filtro.set(valor === 'vale' ? 'vale' : 'todas');
   }
 
   private paraCartao(v: Vaga): CartaoInfo {

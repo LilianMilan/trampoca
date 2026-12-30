@@ -1,9 +1,9 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { CdkMenu, CdkMenuItemRadio, CdkMenuTrigger } from '@angular/cdk/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Perfis } from '../../core/perfil/perfis';
 import { ETAPAS, Etapa, veredito } from '../../core/vagas/vaga';
 import { Vagas } from '../../core/vagas/vagas';
+import { MenuOpcoes, OpcaoMenu } from '../../shared/ui/menu-opcoes';
 import { AbaAcompanhamento } from './aba-acompanhamento';
 import { AbaEncaixe } from './aba-encaixe';
 import { AbaEntrevista } from './aba-entrevista';
@@ -20,16 +20,7 @@ export type Aba = (typeof ABAS)[number]['id'];
 
 @Component({
   selector: 'app-pagina-vaga',
-  imports: [
-    RouterLink,
-    CdkMenu,
-    CdkMenuItemRadio,
-    CdkMenuTrigger,
-    AbaEncaixe,
-    AbaRespostas,
-    AbaAcompanhamento,
-    AbaEntrevista,
-  ],
+  imports: [RouterLink, MenuOpcoes, AbaEncaixe, AbaRespostas, AbaAcompanhamento, AbaEntrevista],
   templateUrl: './pagina-vaga.html',
 })
 export class PaginaVaga {
@@ -43,7 +34,10 @@ export class PaginaVaga {
   readonly aba = input<string>();
 
   protected readonly abas = ABAS;
-  protected readonly etapas = ETAPAS;
+  protected readonly opcoesDeEtapa: OpcaoMenu<Etapa>[] = ETAPAS.map((e) => ({
+    valor: e.id,
+    texto: e.nome,
+  }));
   protected readonly anuncio = signal('');
 
   protected readonly vaga = computed(() => this.vagas.buscar(Number(this.id())));
@@ -54,10 +48,6 @@ export class PaginaVaga {
     if (pedida) return pedida.id;
     return this.vaga()?.etapa === 'entrevista' ? 'entrevista' : 'encaixe';
   });
-
-  protected readonly nomeDaEtapa = computed(
-    () => ETAPAS.find((e) => e.id === this.vaga()?.etapa)?.nome ?? '',
-  );
 
   protected readonly vale = computed(() => {
     const vaga = this.vaga();

@@ -10,14 +10,13 @@
         <h1 class="titulo text-[28px] leading-tight lg:text-[44px]">{{ vaga.cargo }}</h1>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          class="flex min-h-11 items-center gap-2 rounded-campo border-2 border-preto bg-amarelo px-3.5 text-sm font-bold shadow-dura"
-          [cdkMenuTriggerFor]="menuEtapas"
-          [attr.aria-label]="'Etapa: ' + nomeDaEtapa() + '. Mudar etapa'"
-        >
-          {{ nomeDaEtapa() }} <span aria-hidden="true">▾</span>
-        </button>
+        <app-menu-opcoes
+          rotulo="Etapa"
+          aparencia="destaque"
+          [opcoes]="opcoesDeEtapa"
+          [valor]="vaga.etapa"
+          (escolher)="mudarEtapa($event)"
+        />
         <span
           class="rounded-full border-2 border-preto px-3 py-1.5 text-sm font-bold"
           [class]="vale() ? 'bg-amarelo' : 'bg-white'"
@@ -26,26 +25,6 @@
         </span>
       </div>
     </header>
-
-    <ng-template #menuEtapas>
-      <div
-        cdkMenu
-        class="mt-1 flex min-w-48 flex-col rounded-marca border-2 border-preto bg-white p-1.5 shadow-dura"
-      >
-        @for (etapa of etapas; track etapa.id) {
-          <button
-            cdkMenuItemRadio
-            type="button"
-            class="flex min-h-11 items-center gap-2 rounded-campo px-3 text-left text-sm font-semibold hover:bg-creme focus:bg-amarelo focus:outline-none aria-checked:font-extrabold"
-            [cdkMenuItemChecked]="etapa.id === vaga.etapa"
-            (cdkMenuItemTriggered)="mudarEtapa(etapa.id)"
-          >
-            <span aria-hidden="true" class="w-4">{{ etapa.id === vaga.etapa ? '✓' : '' }}</span>
-            {{ etapa.nome }}
-          </button>
-        }
-      </div>
-    </ng-template>
 
     <div
       role="tablist"

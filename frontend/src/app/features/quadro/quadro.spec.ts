@@ -78,8 +78,18 @@ describe('Quadro', () => {
       expect(empresas()).toEqual(['Agro Jatobá']);
     });
 
-    it('filtra pelo corte do perfil', async () => {
-      await escrever('filtro', 'vale', 'change');
+    it('filtra pelo corte do perfil, num menu com a opção marcada', async () => {
+      const gatilho = tela.querySelector<HTMLButtonElement>('#filtro')!;
+      expect(gatilho.getAttribute('aria-label')).toBe('Filtrar por encaixe: Todo encaixe. Trocar');
+
+      gatilho.click();
+      await render();
+      const opcoes = [...document.querySelectorAll<HTMLElement>('[role=menuitemradio]')];
+      expect(opcoes.map((o) => o.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+      opcoes.find((o) => o.textContent?.includes('Só o que vale (65% ou mais)'))!.click();
+      await render();
+
+      expect(gatilho.textContent).toContain('Só o que vale (65% ou mais)');
 
       expect(empresas()).not.toContain('Banco Caju');
       expect(empresas()).not.toContain('Seguros Baru');
