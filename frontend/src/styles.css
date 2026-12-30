@@ -41,6 +41,20 @@
   letter-spacing: -0.5px;
 }
 
+/* Letra branca com contorno preto, estilo legenda de reels (logo e números grandes). */
+@utility contorno {
+  --c: max(1.2px, 0.042em);
+  --b: max(2.5px, 0.065em);
+  color: #fff;
+  text-shadow:
+    calc(-1 * var(--c)) calc(-1 * var(--c)) 0 var(--color-preto),
+    var(--c) calc(-1 * var(--c)) 0 var(--color-preto),
+    calc(-1 * var(--c)) var(--c) 0 var(--color-preto),
+    var(--c) var(--c) 0 var(--color-preto),
+    0 var(--b) 0 var(--color-preto),
+    var(--c) var(--b) 0 var(--color-preto);
+}
+
 /* Entrada de texto padrão, usada direto em <input class="entrada"> */
 @utility entrada {
   width: 100%;
