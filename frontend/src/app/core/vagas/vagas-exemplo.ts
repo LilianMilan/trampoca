@@ -1,4 +1,7 @@
-import { Etapa, Lembrete, Vaga } from './vaga';
+import { analisarVaga } from '../encaixe/analisar-vaga';
+import { VAGA_DE_EXEMPLO } from '../encaixe/vaga-exemplo';
+import { perfilDeExemplo } from '../perfil/perfil-exemplo';
+import { ETAPAS, Etapa, EVENTO_DA_ETAPA, Evento, Lembrete, Vaga } from './vaga';
 
 /**
  * Dados FICTÍCIOS para as telas enquanto a API não existe.
@@ -12,6 +15,23 @@ export function vagasDeExemplo(agora: Date): Vaga[] {
     data: dia(dias, hora ?? 0),
     comHora: hora !== undefined,
   });
+
+  /** Uma etapa por evento, com as datas espalhadas entre a análise e hoje. */
+  const linhaDoTempo = (etapa: Etapa, analisadaHaDias: number): Evento[] => {
+    const indice = ETAPAS.findIndex((e) => e.id === etapa);
+    const etapas: Etapa[] =
+      etapa === 'encerrada'
+        ? ['candidatei', 'encerrada']
+        : ETAPAS.slice(1, indice + 1).map((e) => e.id);
+    return [
+      { titulo: 'Vaga analisada', data: dia(-analisadaHaDias) },
+      ...etapas.map((e, i) => ({
+        titulo: EVENTO_DA_ETAPA[e],
+        data: dia(-Math.round(analisadaHaDias * (1 - (i + 1) / (etapas.length + 1)))),
+      })),
+    ];
+  };
+
   const vaga = (
     id: number,
     empresa: string,
@@ -28,15 +48,53 @@ export function vagasDeExemplo(agora: Date): Vaga[] {
     encaixe,
     analisadaEm: dia(-analisadaHaDias),
     lembretes,
+    respostas: [],
+    recrutadores: [],
+    linhaDoTempo: linhaDoTempo(etapa, analisadaHaDias),
+    notas: '',
+    pitch: null,
   });
+
+  // A Fintech Arara é a vaga "completa" do exemplo: tem análise, respostas e recrutadora.
+  const analiseArara = analisarVaga(VAGA_DE_EXEMPLO, perfilDeExemplo(agora))!;
+  const arara: Vaga = {
+    ...vaga(4, 'Fintech Arara', 'Dev Front-end Pleno', 'candidatei', analiseArara.encaixe, 18, [
+      lembrete('Mandar follow-up para a Ana', 0),
+    ]),
+    analise: analiseArara,
+    respostas: [
+      {
+        id: 1,
+        pergunta: 'Por que você quer trabalhar na Arara?',
+        texto:
+          'Uso o app de vocês e gosto de como explicam as taxas sem letra miúda. Quero trazer ' +
+          'meus anos de Angular para um produto que mexe com o dinheiro das pessoas, com ' +
+          'cuidado em acessibilidade e testes.',
+        limite: 500,
+      },
+      {
+        id: 2,
+        pergunta: 'Conte um desafio técnico que você resolveu.',
+        texto:
+          'No último emprego, a tela de pedidos levava 8 segundos para abrir. Troquei a lista ' +
+          'por paginação virtual, mudei a detecção de mudanças para OnPush e criei cache no ' +
+          'interceptor. A tela passou a abrir em 1 segundo e o time adotou o mesmo padrão em ' +
+          'outras três telas. Também escrevi testes para os casos que mais quebravam, o que ' +
+          'deixou o time mais tranquilo para mexer nessa parte do código. No fim, o suporte ' +
+          'parou de receber reclamação de lentidão, e o caso virou exemplo no onboarding de ' +
+          'gente nova no time de front-end da empresa.',
+        limite: 500,
+      },
+    ],
+    recrutadores: [{ id: 1, nome: 'Ana Souza', papel: 'Tech Recruiter', contato: 'LinkedIn' }],
+    notas: 'Falei com a Ana pelo LinkedIn. Ela disse que o retorno sai em até 2 semanas.',
+  };
 
   return [
     vaga(1, 'Agro Jatobá', 'Dev Angular Pleno', 'quero-aplicar', 69, 0),
     vaga(2, 'Banco Caju', 'Front-end Pleno', 'quero-aplicar', 41, 1),
     vaga(3, 'Mercado Ingá', 'Front-end Sênior', 'quero-aplicar', 66, 2),
-    vaga(4, 'Fintech Arara', 'Dev Front-end Pleno', 'candidatei', 78, 18, [
-      lembrete('Mandar follow-up para a Ana', 0),
-    ]),
+    arara,
     vaga(5, 'Edtech Murici', 'Dev Full Stack', 'candidatei', 71, 10, [
       lembrete('Follow-up com o RH', 2),
     ]),

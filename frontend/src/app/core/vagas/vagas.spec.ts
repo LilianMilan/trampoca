@@ -93,6 +93,58 @@ describe('Vagas', () => {
 
       expect(ids('proposta')).toEqual([4]);
     });
+
+    it('registra a mudança de etapa na linha do tempo', () => {
+      vagas.mover(1, 'candidatei');
+      vagas.mover(1, 'candidatei', 4);
+
+      expect(vagas.buscar(1)?.linhaDoTempo.map((e) => e.titulo)).toEqual([
+        'Vaga analisada',
+        'Candidatura enviada',
+      ]);
+    });
+  });
+
+  describe('cartão', () => {
+    it('adiciona, edita e remove respostas', () => {
+      const nova = vagas.adicionarResposta(4, { pergunta: 'Por quê?', texto: '', limite: null });
+      vagas.salvarResposta(4, nova.id, 'Porque sim.');
+
+      expect(nova.id).toBe(3);
+      expect(vagas.buscar(4)?.respostas.at(-1)?.texto).toBe('Porque sim.');
+
+      vagas.removerResposta(4, nova.id);
+      expect(vagas.buscar(4)?.respostas.map((r) => r.id)).toEqual([1, 2]);
+    });
+
+    it('guarda os lembretes em ordem de data', () => {
+      const lembrete = (titulo: string, dia: number) => ({
+        titulo,
+        data: new Date(2027, 0, dia),
+        comHora: false,
+      });
+      vagas.adicionarLembrete(1, lembrete('depois', 20));
+      vagas.adicionarLembrete(1, lembrete('antes', 10));
+
+      expect(vagas.buscar(1)?.lembretes.map((l) => l.titulo)).toEqual(['antes', 'depois']);
+    });
+
+    it('concluir um lembrete tira da lista e conta na linha do tempo', () => {
+      const [lembrete] = vagas.buscar(4)!.lembretes;
+      vagas.concluirLembrete(4, lembrete);
+
+      const vaga = vagas.buscar(4)!;
+      expect(vaga.lembretes).toEqual([]);
+      expect(vaga.linhaDoTempo.at(-1)).toEqual({ titulo: lembrete.titulo, data: agora });
+    });
+
+    it('não mexe nas outras vagas', () => {
+      const antes = vagas.buscar(5);
+      vagas.salvarNotas(4, 'oi');
+
+      expect(vagas.buscar(4)?.notas).toBe('oi');
+      expect(vagas.buscar(5)).toBe(antes);
+    });
   });
 
   it('mostra as 3 analisadas mais recentes', () => {
