@@ -4,12 +4,13 @@ import { Analise } from '../../core/encaixe/analise';
 import { etiquetasDaVaga } from '../../core/encaixe/analisar-vaga';
 import { Botao } from '../../shared/ui/botao';
 import { Campo } from '../../shared/ui/campo';
+import { EmBreve } from '../../shared/ui/em-breve';
 import { DetalhesEncaixe } from '../../shared/encaixe/detalhes-encaixe';
 import { VereditoEncaixe } from '../../shared/encaixe/veredito-encaixe';
 
 @Component({
   selector: 'app-resultado-encaixe',
-  imports: [ReactiveFormsModule, Botao, Campo, VereditoEncaixe, DetalhesEncaixe],
+  imports: [ReactiveFormsModule, Botao, Campo, EmBreve, VereditoEncaixe, DetalhesEncaixe],
   templateUrl: './resultado-encaixe.html',
 })
 export class ResultadoEncaixe {
