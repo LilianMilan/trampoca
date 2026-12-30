@@ -1,4 +1,5 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal } from '@angular/core';
+import { Auth } from '../auth/auth';
 import { AGORA, diasAte } from '../tempo/agora';
 import { Lembrete, Vaga } from './vaga';
 import { vagasDeExemplo } from './vagas-exemplo';
@@ -10,11 +11,18 @@ export interface Tarefa extends Lembrete {
 /** Quantos dias à frente aparecem em "Pra fazer". */
 const JANELA_DE_DIAS = 7;
 
-/** Fonte única das vagas. Hoje usa dados de exemplo; depois vai buscar na API. */
+/**
+ * Fonte única das vagas. Hoje usa dados de exemplo (conta nova começa vazia);
+ * depois vai buscar na API.
+ */
 @Injectable({ providedIn: 'root' })
 export class Vagas {
   private readonly agora = inject(AGORA);
-  private readonly _lista = signal<Vaga[]>(vagasDeExemplo(this.agora()));
+  private readonly auth = inject(Auth);
+  private readonly _lista = linkedSignal<Vaga[]>(() => {
+    const usuario = this.auth.usuario();
+    return !usuario || usuario.contaNova ? [] : vagasDeExemplo(this.agora());
+  });
 
   readonly lista = this._lista.asReadonly();
 

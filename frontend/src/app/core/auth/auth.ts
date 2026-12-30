@@ -4,6 +4,8 @@ import { delay, Observable, of, tap } from 'rxjs';
 export interface Usuario {
   nome: string;
   email: string;
+  /** true logo depois de criar a conta: ainda não tem perfil nem vagas. */
+  contaNova: boolean;
 }
 
 export interface Credenciais {
@@ -29,11 +31,11 @@ export class Auth {
   entrar({ email }: Credenciais): Observable<Usuario> {
     const apelido = email.split('@')[0];
     const nome = apelido.charAt(0).toUpperCase() + apelido.slice(1);
-    return this.simularResposta({ nome, email });
+    return this.simularResposta({ nome, email, contaNova: false });
   }
 
   criarConta({ nome, email }: NovaConta): Observable<Usuario> {
-    return this.simularResposta({ nome: nome.trim(), email });
+    return this.simularResposta({ nome: nome.trim(), email, contaNova: true });
   }
 
   sair(): void {

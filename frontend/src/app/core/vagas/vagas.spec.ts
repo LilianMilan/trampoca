@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Auth } from '../auth/auth';
 import { AGORA } from '../tempo/agora';
 import { veredito } from './vaga';
 import { Vagas } from './vagas';
@@ -8,7 +9,13 @@ describe('Vagas', () => {
   let vagas: Vagas;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [{ provide: AGORA, useValue: () => agora }] });
+    const usuario = { nome: 'Lilian', email: 'l@email.com', contaNova: false };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AGORA, useValue: () => agora },
+        { provide: Auth, useValue: { usuario: () => usuario } },
+      ],
+    });
     vagas = TestBed.inject(Vagas);
   });
 
@@ -54,6 +61,19 @@ describe('Vagas', () => {
       'Mercado Ingá',
     ]);
   });
+});
+
+it('começa vazia para conta nova', () => {
+  TestBed.configureTestingModule({
+    providers: [
+      {
+        provide: Auth,
+        useValue: { usuario: () => ({ nome: 'A', email: 'a@a.com', contaNova: true }) },
+      },
+    ],
+  });
+
+  expect(TestBed.inject(Vagas).lista()).toEqual([]);
 });
 
 describe('veredito', () => {
