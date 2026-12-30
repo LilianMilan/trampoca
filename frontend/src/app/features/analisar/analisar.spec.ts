@@ -93,7 +93,7 @@ describe('Analisar', () => {
       cargo: 'Desenvolvedor(a) Front-end Pleno',
       analise,
     });
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/inicio');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/quadro');
   });
 
   it('não salva sem o nome da empresa', async () => {

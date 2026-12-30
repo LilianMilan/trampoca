@@ -44,8 +44,7 @@ export const routes: Routes = [
       {
         path: 'quadro',
         title: 'Quadro | Trampoca',
-        loadComponent: emConstrucao,
-        data: { tela: 'Quadro' },
+        loadComponent: () => import('./features/quadro/quadro').then((m) => m.Quadro),
       },
       {
         path: 'vagas/:id',

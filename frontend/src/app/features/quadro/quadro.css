@@ -1,0 +1,36 @@
+/* Coluna que está recebendo o cartão fica amarela. */
+.coluna:has(.cdk-drop-list-dragging) {
+  background: var(--color-amarelo);
+}
+
+/* "Arraste uma vaga para cá" some enquanto o cartão passa por cima. */
+.cdk-drop-list-dragging .vazia {
+  display: none;
+}
+
+/* Cartão sendo arrastado: inclina um pouco e a sombra cresce. */
+.cdk-drag-preview {
+  rotate: 3deg;
+  cursor: grabbing;
+}
+.cdk-drag-preview article {
+  box-shadow: var(--shadow-dura-lg);
+}
+
+/* Os outros cartões abrem espaço com uma animação curta. */
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 200ms ease;
+}
+.cdk-drag-animating {
+  transition: transform 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdk-drag-preview {
+    rotate: none;
+  }
+  .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder),
+  .cdk-drag-animating {
+    transition: none;
+  }
+}

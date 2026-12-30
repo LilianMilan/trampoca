@@ -51,6 +51,17 @@ describe('rotas', () => {
     expect(url()).toBe('/perfil');
   });
 
+  it('abre o quadro', async () => {
+    await firstValueFrom(TestBed.inject(Auth).entrar({ email: 'ana@email.com', senha: 'segredo' }));
+
+    const harness = await RouterTestingHarness.create('/quadro');
+
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Quadro');
+    expect(harness.routeNativeElement?.textContent).not.toContain(
+      'Essa tela chega numa próxima etapa',
+    );
+  });
+
   it('quem já tem perfil não cai no onboarding', async () => {
     await firstValueFrom(TestBed.inject(Auth).entrar({ email: 'ana@email.com', senha: 'segredo' }));
 

@@ -123,7 +123,7 @@ export class Analisar {
     const analise = this.analise();
     if (!analise) return;
     this.vagas.adicionar({ ...dados, analise });
-    this.router.navigateByUrl('/inicio');
+    this.router.navigateByUrl('/quadro');
   }
 
   protected recomecar(): void {

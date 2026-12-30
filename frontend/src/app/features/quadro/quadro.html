@@ -1,0 +1,131 @@
+<main class="mx-auto flex max-w-[1440px] flex-col gap-5 px-5 pt-4 pb-8 lg:px-8 lg:pt-8 lg:pb-12">
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-4">
+    <div>
+      <h1 class="titulo text-[32px] lg:text-[44px]">Quadro</h1>
+      @if (desktop()) {
+        <p class="mt-1.5 text-[15px] text-suave">
+          Arraste os cartões entre as etapas, ou use "Mover para...".
+        </p>
+      }
+    </div>
+    <div class="flex flex-col gap-2.5 sm:flex-row">
+      <div>
+        <label for="busca" class="sr-only">Buscar vaga</label>
+        <input
+          id="busca"
+          type="search"
+          class="entrada sm:w-64"
+          placeholder="Buscar empresa ou cargo"
+          [value]="busca()"
+          (input)="busca.set($any($event.target).value)"
+        />
+      </div>
+      <div>
+        <label for="filtro" class="sr-only">Filtrar por encaixe</label>
+        <select
+          id="filtro"
+          class="entrada sm:w-56"
+          [value]="filtro()"
+          (change)="escolherFiltro($any($event.target).value)"
+        >
+          <option value="todas">Todo encaixe</option>
+          <option value="vale">Só o que vale ({{ corte() }}% ou mais)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  @if (vazio()) {
+    <section
+      class="flex flex-col items-start gap-3 rounded-marca border-2 border-dashed border-preto/45 p-6"
+    >
+      <h2 class="titulo text-2xl">Nenhuma vaga no quadro ainda.</h2>
+      <p class="text-suave">
+        Cola uma vaga, veja o encaixe e salve. Ela aparece aqui em "Quero aplicar".
+      </p>
+      <a appBotao routerLink="/analisar">+ Colar vaga</a>
+    </section>
+  } @else if (desktop()) {
+    <div cdkScrollable class="-mx-1 overflow-x-auto px-1 pb-3">
+      <div cdkDropListGroup class="flex items-start gap-3">
+        @for (coluna of colunas(); track coluna.id) {
+          <section
+            class="coluna flex min-h-[520px] w-0 min-w-[176px] flex-1 flex-col gap-2.5 rounded-marca border-2 border-preto bg-bege p-2.5"
+            [attr.aria-labelledby]="'coluna-' + coluna.id"
+          >
+            <h2
+              [id]="'coluna-' + coluna.id"
+              class="flex items-center justify-between text-[15px] font-extrabold"
+            >
+              {{ coluna.nome }}
+              <span
+                class="rounded-full border-2 border-preto bg-white px-2 py-0.5 text-xs font-semibold"
+                >{{ coluna.cartoes.length }}<span class="sr-only"> vagas</span></span
+              >
+            </h2>
+            <ul
+              cdkDropList
+              class="flex min-h-24 flex-1 flex-col gap-2.5 rounded-campo"
+              [cdkDropListData]="coluna.cartoes"
+              (cdkDropListDropped)="soltar($event, coluna.id)"
+            >
+              @for (cartao of coluna.cartoes; track cartao.id) {
+                <li cdkDrag class="cursor-grab active:cursor-grabbing" [cdkDragData]="cartao">
+                  <app-cartao-vaga
+                    [cartao]="cartao"
+                    [compacto]="true"
+                    (mover)="mover(cartao, $event)"
+                  />
+                  <div
+                    *cdkDragPlaceholder
+                    class="h-20 rounded-campo border-2 border-dashed border-preto bg-white/50"
+                  ></div>
+                </li>
+              } @empty {
+                <li
+                  class="vazia rounded-campo border-2 border-dashed border-preto/35 p-3 text-center text-[13px] text-suave"
+                >
+                  {{ filtrando() ? 'Nada com esse filtro.' : 'Arraste uma vaga para cá.' }}
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    </div>
+  } @else {
+    <div role="tablist" aria-label="Etapas" class="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
+      @for (coluna of colunas(); track coluna.id) {
+        <button
+          type="button"
+          role="tab"
+          aria-controls="painel-etapa"
+          class="min-h-11 shrink-0 rounded-campo border-2 border-preto bg-white px-3.5 text-sm font-semibold whitespace-nowrap aria-selected:bg-amarelo aria-selected:font-bold aria-selected:shadow-dura"
+          [id]="'aba-' + coluna.id"
+          [attr.aria-selected]="etapaAberta() === coluna.id"
+          [attr.tabindex]="etapaAberta() === coluna.id ? 0 : -1"
+          (click)="etapaAberta.set(coluna.id)"
+          (keydown.arrowRight)="alternarAba(1)"
+          (keydown.arrowLeft)="alternarAba(-1)"
+        >
+          {{ coluna.nome }} · {{ coluna.cartoes.length }}
+        </button>
+      }
+    </div>
+    <section id="painel-etapa" role="tabpanel" [attr.aria-labelledby]="'aba-' + etapaAberta()">
+      <ul class="flex flex-col gap-3">
+        @for (cartao of colunaAberta().cartoes; track cartao.id) {
+          <li><app-cartao-vaga [cartao]="cartao" (mover)="mover(cartao, $event)" /></li>
+        } @empty {
+          <li
+            class="rounded-marca border-2 border-dashed border-preto/45 p-4 text-center text-sm text-suave"
+          >
+            {{ filtrando() ? 'Nada com esse filtro nessa etapa.' : 'Nenhuma vaga nessa etapa.' }}
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <p class="sr-only" aria-live="polite">{{ anuncio() }}</p>
+</main>
