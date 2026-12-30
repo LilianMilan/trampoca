@@ -1,6 +1,6 @@
 import { analisarVaga } from '../encaixe/analisar-vaga';
-import { VAGA_DE_EXEMPLO } from '../encaixe/vaga-exemplo';
 import { perfilDeExemplo } from '../perfil/perfil-exemplo';
+import { TEXTOS_DE_EXEMPLO } from './textos-exemplo';
 import { ETAPAS, Etapa, EVENTO_DA_ETAPA, Evento, Lembrete, Vaga } from './vaga';
 
 /**
@@ -32,36 +32,40 @@ export function vagasDeExemplo(agora: Date): Vaga[] {
     ];
   };
 
+  const perfil = perfilDeExemplo(agora);
+
+  /** O % do cartão sai da análise do texto fictício, como numa vaga de verdade. */
   const vaga = (
     id: number,
     empresa: string,
     cargo: string,
     etapa: Etapa,
-    encaixe: number,
     analisadaHaDias: number,
     lembretes: Lembrete[] = [],
-  ): Vaga => ({
-    id,
-    empresa,
-    cargo,
-    etapa,
-    encaixe,
-    analisadaEm: dia(-analisadaHaDias),
-    lembretes,
-    respostas: [],
-    recrutadores: [],
-    linhaDoTempo: linhaDoTempo(etapa, analisadaHaDias),
-    notas: '',
-    pitch: null,
-  });
+  ): Vaga => {
+    const analise = analisarVaga(TEXTOS_DE_EXEMPLO[id], perfil)!;
+    return {
+      id,
+      empresa,
+      cargo,
+      etapa,
+      encaixe: analise.encaixe,
+      analisadaEm: dia(-analisadaHaDias),
+      lembretes,
+      analise,
+      respostas: [],
+      recrutadores: [],
+      linhaDoTempo: linhaDoTempo(etapa, analisadaHaDias),
+      notas: '',
+      pitch: null,
+    };
+  };
 
-  // A Fintech Arara é a vaga "completa" do exemplo: tem análise, respostas e recrutadora.
-  const analiseArara = analisarVaga(VAGA_DE_EXEMPLO, perfilDeExemplo(agora))!;
+  // A Fintech Arara é a vaga mais completa do exemplo: também tem respostas e recrutadora.
   const arara: Vaga = {
-    ...vaga(4, 'Fintech Arara', 'Dev Front-end Pleno', 'candidatei', analiseArara.encaixe, 18, [
+    ...vaga(4, 'Fintech Arara', 'Dev Front-end Pleno', 'candidatei', 18, [
       lembrete('Mandar follow-up para a Ana', 0),
     ]),
-    analise: analiseArara,
     respostas: [
       {
         id: 1,
@@ -91,23 +95,21 @@ export function vagasDeExemplo(agora: Date): Vaga[] {
   };
 
   return [
-    vaga(1, 'Agro Jatobá', 'Dev Angular Pleno', 'quero-aplicar', 69, 0),
-    vaga(2, 'Banco Caju', 'Front-end Pleno', 'quero-aplicar', 41, 1),
-    vaga(3, 'Mercado Ingá', 'Front-end Sênior', 'quero-aplicar', 66, 2),
+    vaga(1, 'Agro Jatobá', 'Dev Angular Pleno', 'quero-aplicar', 0),
+    vaga(2, 'Banco Caju', 'Front-end Pleno', 'quero-aplicar', 1),
+    vaga(3, 'Mercado Ingá', 'Front-end Sênior', 'quero-aplicar', 2),
     arara,
-    vaga(5, 'Edtech Murici', 'Dev Full Stack', 'candidatei', 71, 10, [
+    vaga(5, 'Edtech Murici', 'Dev Full Stack', 'candidatei', 10, [
       lembrete('Follow-up com o RH', 2),
     ]),
-    vaga(6, 'Logística Pequi', 'Dev Angular', 'em-conversa', 74, 12, [
-      lembrete('Retorno do RH', 4),
-    ]),
-    vaga(7, 'Loja Pitanga', 'Dev Angular', 'entrevista', 82, 15, [
+    vaga(6, 'Logística Pequi', 'Dev Angular', 'em-conversa', 12, [lembrete('Retorno do RH', 4)]),
+    vaga(7, 'Loja Pitanga', 'Dev Angular', 'entrevista', 15, [
       lembrete('Entrevista técnica', 1, 14),
     ]),
-    vaga(8, 'Saúde Ipê', 'Dev Full Stack', 'entrevista', 70, 20, [
+    vaga(8, 'Saúde Ipê', 'Dev Full Stack', 'entrevista', 20, [
       lembrete('Prazo do teste técnico', 3),
     ]),
-    vaga(9, 'Seguros Baru', 'Front-end Pleno', 'encerrada', 58, 30),
-    vaga(10, 'Mídia Umbu', 'Dev Angular', 'encerrada', 67, 25),
+    vaga(9, 'Seguros Baru', 'Front-end Pleno', 'encerrada', 30),
+    vaga(10, 'Mídia Umbu', 'Dev Angular', 'encerrada', 25),
   ];
 }

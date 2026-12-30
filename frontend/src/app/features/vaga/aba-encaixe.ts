@@ -45,8 +45,8 @@ import { EmBreve } from '../../shared/ui/em-breve';
         <section appCard class="flex flex-col items-start gap-2 bg-bege p-5 shadow-dura">
           <h2 class="titulo text-xl">Análise detalhada indisponível</h2>
           <p class="text-[15px]">
-            Esta vaga de exemplo não guarda o texto original, então não dá para mostrar o que bate e
-            o que falta. Nas vagas que você analisar, tudo fica aqui.
+            O texto original desta vaga não ficou guardado, então não dá para mostrar o que bate e o
+            que falta. Analise a vaga de novo para ver tudo aqui.
           </p>
           <a routerLink="/analisar" class="min-h-11 content-center font-semibold underline"
             >Analisar uma vaga</a

@@ -7,7 +7,7 @@ import { montarData, naoNoPassado } from './lembrete-form';
 const agora = new Date(2027, 0, 4, 9);
 const vagas = vagasDeExemplo(agora);
 const arara = vagas.find((v) => v.empresa === 'Fintech Arara')!;
-const semAnalise = vagas.find((v) => v.empresa === 'Loja Pitanga')!;
+const semAnalise = { ...vagas.find((v) => v.empresa === 'Loja Pitanga')!, analise: undefined };
 
 describe('montarColinha', () => {
   it('reorganiza a análise: o que pede, onde brilha e o que preparar', () => {

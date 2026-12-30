@@ -94,8 +94,19 @@ describe('PaginaVaga', () => {
       expect(tela.textContent).toContain('Ver o texto da vaga');
     });
 
-    it('explica quando a vaga de exemplo não tem análise guardada', async () => {
+    it('mostra o veredito de encaixe baixo', async () => {
+      await abrir('/vagas/2?aba=encaixe');
+
+      expect(tela.textContent).toContain('41%');
+      expect(tela.textContent).toContain('Encaixe baixo');
+      expect(tela.textContent).toContain('Escritório em Curitiba, fora das suas cidades.');
+    });
+
+    it('explica quando a vaga não tem a análise guardada', async () => {
       await abrir('/vagas/1?aba=encaixe');
+      const vagas = TestBed.inject(Vagas);
+      vagas.substituir(vagas.lista().map((v) => ({ ...v, analise: undefined })));
+      await render();
 
       expect(tela.textContent).toContain('Análise detalhada indisponível');
       expect(tela.textContent).toContain('69%');
