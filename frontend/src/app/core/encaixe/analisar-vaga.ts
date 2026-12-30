@@ -366,3 +366,12 @@ function sugerirEmpresa(linhas: string[]): string {
     !TITULO_DIFERENCIAL.test(normalizar(segunda));
   return pareceNome ? segunda : '';
 }
+
+/** Etiquetas curtas com o que a vaga oferece: "Híbrido", "3x por semana", "São Paulo", "CLT"... */
+export function etiquetasDaVaga(d: DetalhesVaga): string[] {
+  const modelo = MODELOS_TRABALHO.find((m) => m.valor === d.modelo)?.texto;
+  const dias =
+    d.modelo === 'hibrido' && d.diasPresenciais ? `${d.diasPresenciais}x por semana` : null;
+  const salario = d.salario ? faixaSalarial(d.salario.min, d.salario.max) : null;
+  return [modelo, dias, d.cidade, d.regime, salario].filter((e): e is string => !!e);
+}
