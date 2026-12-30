@@ -54,6 +54,14 @@ describe('Vagas', () => {
     expect(vagas.tarefas().map((t) => t.titulo)).toEqual(['em 1 dias']);
   });
 
+  it('adiciona a vaga analisada em Quero aplicar, como a mais recente', () => {
+    const analise = { encaixe: 80 } as never;
+    const nova = vagas.adicionar({ empresa: 'Caju', cargo: 'Dev', analise });
+
+    expect(nova).toEqual(expect.objectContaining({ id: 11, etapa: 'quero-aplicar', encaixe: 80 }));
+    expect(vagas.ultimasAnalisadas()[0].empresa).toBe('Caju');
+  });
+
   it('mostra as 3 analisadas mais recentes', () => {
     expect(vagas.ultimasAnalisadas().map((v) => v.empresa)).toEqual([
       'Agro Jatobá',

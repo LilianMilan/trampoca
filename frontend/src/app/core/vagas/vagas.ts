@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, linkedSignal } from '@angular/core';
 import { Auth } from '../auth/auth';
+import { Analise } from '../encaixe/analise';
 import { AGORA, diasAte } from '../tempo/agora';
 import { Lembrete, Vaga } from './vaga';
 import { vagasDeExemplo } from './vagas-exemplo';
@@ -53,6 +54,23 @@ export class Vagas {
       .sort((a, b) => b.analisadaEm.getTime() - a.analisadaEm.getTime())
       .slice(0, 3),
   );
+
+  /** Cria o cartão em "Quero aplicar". Vai virar um POST na API. */
+  adicionar(dados: { empresa: string; cargo: string; analise: Analise }): Vaga {
+    const lista = this._lista();
+    const vaga: Vaga = {
+      id: Math.max(0, ...lista.map((v) => v.id)) + 1,
+      empresa: dados.empresa,
+      cargo: dados.cargo,
+      etapa: 'quero-aplicar',
+      encaixe: dados.analise.encaixe,
+      analisadaEm: this.agora(),
+      lembretes: [],
+      analise: dados.analise,
+    };
+    this._lista.set([...lista, vaga]);
+    return vaga;
+  }
 
   /** Só para testes e demonstração, até existir a API. */
   substituir(vagas: Vaga[]): void {

@@ -1,3 +1,5 @@
+import type { Analise } from '../encaixe/analise';
+
 export const ETAPAS = [
   { id: 'quero-aplicar', nome: 'Quero aplicar' },
   { id: 'candidatei', nome: 'Candidatei' },
@@ -25,6 +27,8 @@ export interface Vaga {
   encaixe: number;
   analisadaEm: Date;
   lembretes: Lembrete[];
+  /** Resultado guardado da análise, para a aba Encaixe do cartão. */
+  analise?: Analise;
 }
 
 /** Corte padrão do veredito. Depois vai vir das preferências do perfil. */
