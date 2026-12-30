@@ -39,8 +39,7 @@ export const routes: Routes = [
       {
         path: 'analisar',
         title: 'Analisar vaga | Trampoca',
-        loadComponent: emConstrucao,
-        data: { tela: 'Analisar vaga' },
+        loadComponent: () => import('./features/analisar/analisar').then((m) => m.Analisar),
       },
       {
         path: 'quadro',

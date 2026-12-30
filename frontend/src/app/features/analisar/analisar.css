@@ -1,0 +1,17 @@
+/* Enquanto analisa, a borda do card fica tracejada e "anda". */
+.analisando {
+  border-style: dashed;
+  animation: borda 1s linear infinite;
+}
+
+@keyframes borda {
+  50% {
+    border-color: var(--color-rosa);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analisando {
+    animation: none;
+  }
+}

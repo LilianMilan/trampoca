@@ -1,0 +1,137 @@
+<main class="mx-auto max-w-[1200px] px-5 pt-4 pb-8 lg:px-8 lg:pt-8 lg:pb-16">
+  @if (analise(); as resultado) {
+    <div class="flex flex-col gap-5">
+      <button
+        type="button"
+        class="flex min-h-11 items-center self-start font-semibold underline"
+        (click)="recomecar()"
+      >
+        ← Analisar outra vaga
+      </button>
+      <h1 #titulo tabindex="-1" class="sr-only">Resultado do encaixe</h1>
+      <app-resultado-encaixe
+        [analise]="resultado"
+        [corte]="corte()"
+        (salvar)="salvarNoQuadro($event)"
+        (descartar)="recomecar()"
+      />
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
+      <div class="flex flex-col gap-5">
+        <div>
+          <h1 #titulo tabindex="-1" class="titulo text-[32px] outline-none lg:text-[44px]">
+            Analisar vaga
+          </h1>
+          <p class="mt-1 text-[15px] text-suave lg:mt-1.5 lg:text-[17px]">
+            A gente compara com seu perfil e diz se vale.
+          </p>
+        </div>
+
+        <form
+          appCard
+          novalidate
+          class="flex flex-col gap-4 bg-white p-4 shadow-dura-lg lg:p-5"
+          [class.analisando]="analisando()"
+          [attr.aria-busy]="analisando()"
+          (submit)="$event.preventDefault(); analisar()"
+        >
+          <div
+            role="tablist"
+            aria-label="Como colar a vaga"
+            class="grid grid-cols-2 rounded-campo border-2 border-preto lg:max-w-80"
+          >
+            @for (
+              aba of [
+                { modo: 'texto', texto: 'Texto' },
+                { modo: 'link', texto: 'Link' },
+              ];
+              track aba.modo
+            ) {
+              <button
+                type="button"
+                role="tab"
+                aria-controls="painel-vaga"
+                class="min-h-11 border-preto text-[15px] font-semibold first:rounded-l-[6px] first:border-r-2 last:rounded-r-[6px] aria-selected:bg-amarelo aria-selected:font-bold"
+                [id]="'aba-' + aba.modo"
+                [attr.aria-selected]="modo() === aba.modo"
+                [attr.tabindex]="modo() === aba.modo ? 0 : -1"
+                [disabled]="analisando()"
+                (click)="trocarModo($any(aba.modo))"
+                (keydown.arrowLeft)="alternarAba()"
+                (keydown.arrowRight)="alternarAba()"
+              >
+                {{ aba.texto }}
+              </button>
+            }
+          </div>
+
+          <div id="painel-vaga" role="tabpanel" [attr.aria-labelledby]="'aba-' + modo()">
+            @if (modo() === 'texto') {
+              <app-campo rotulo="Texto da vaga" para="texto" [erro]="erro()">
+                <textarea
+                  id="texto"
+                  class="entrada resize-y leading-normal"
+                  rows="12"
+                  placeholder="Cola aqui a descrição inteira: requisitos, benefícios, modelo de trabalho, salário..."
+                  [formControl]="form.controls.texto"
+                  [readOnly]="analisando()"
+                  [attr.aria-invalid]="!!erro()"
+                  [attr.aria-describedby]="erro() ? 'texto-erro' : null"
+                ></textarea>
+              </app-campo>
+              <button
+                type="button"
+                class="mt-2 min-h-11 text-sm font-semibold text-suave underline"
+                [disabled]="analisando()"
+                (click)="usarExemplo()"
+              >
+                Não tem uma vaga à mão? Usar um exemplo
+              </button>
+            } @else {
+              <app-campo rotulo="Link da vaga" para="link" [erro]="erro()">
+                <input
+                  id="link"
+                  class="entrada"
+                  type="url"
+                  inputmode="url"
+                  placeholder="https://..."
+                  [formControl]="form.controls.link"
+                  [attr.aria-invalid]="!!erro()"
+                  [attr.aria-describedby]="erro() ? 'link-erro' : null"
+                />
+              </app-campo>
+              <p class="mt-2 text-sm text-suave">
+                Vai funcionar com Gupy, LinkedIn e sites de carreira. Por enquanto, a aba Texto é a
+                que funciona.
+              </p>
+            }
+          </div>
+
+          <div class="flex flex-col gap-2 lg:flex-row-reverse lg:items-center lg:justify-between">
+            <button appBotao type="submit" class="lg:min-w-56" [disabled]="analisando()">
+              {{ analisando() ? 'Analisando...' : 'Analisar encaixe' }}
+            </button>
+            <p role="status" class="text-sm font-semibold empty:hidden">
+              {{ analisando() ? 'Comparando com seu perfil...' : aviso() }}
+            </p>
+          </div>
+        </form>
+      </div>
+
+      <aside class="flex flex-col gap-4 lg:pt-[104px]">
+        <section appCard class="flex flex-col gap-2.5 bg-bege p-4 shadow-dura">
+          <h2 class="titulo text-xl">O que você recebe</h2>
+          <p class="text-[15px]">
+            % de encaixe com o seu perfil, o que bate, o que é parcial e o que falta, alertas e um
+            veredito.
+          </p>
+        </section>
+        <p class="rounded-marca border-2 border-dashed border-preto/45 p-3.5 text-sm text-suave">
+          Dica: copia a vaga inteira, inclusive benefícios. Quanto mais texto, mais certeiro o
+          encaixe.
+        </p>
+      </aside>
+    </div>
+  }
+</main>
