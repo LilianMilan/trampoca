@@ -1,15 +1,22 @@
 # Trampoca
 
+[![CI](https://github.com/LilianMilan/trampoca/actions/workflows/ci.yml/badge.svg)](https://github.com/LilianMilan/trampoca/actions/workflows/ci.yml)
+
 > Cole a vaga. A gente organiza, responde e te prepara.
 
 App web para devs pleno e sênior se recolocarem depois de um layoff. A pessoa cola uma vaga e ela vira um cartão num quadro, com análise de encaixe, respostas para formulários, acompanhamento e preparo para a entrevista.
 
-**Em construção.** Hoje existem as telas Entrar / Criar conta, onboarding, Meu perfil, Início, Analisar vaga, Quadro (arrastar e soltar) e Cartão da vaga (encaixe, respostas, acompanhamento e preparo para entrevista), com login simulado e dados de exemplo (ainda sem back-end). A análise de encaixe roda no navegador, por regras; a versão com IA vem com o back-end.
+## Status
+
+- **Front-end (pronto para demonstração):** as telas Entrar / Criar conta, onboarding, Meu perfil, Início, Analisar vaga, Quadro (arrastar e soltar) e Cartão da vaga (encaixe, respostas, acompanhamento e preparo para entrevista).
+- **Dados de exemplo:** ainda não existe back-end. O login é simulado, e as vagas, empresas e o perfil são fictícios e ficam só na memória do navegador. Recarregar a página volta tudo ao início. A análise de encaixe roda no navegador, por regras.
+- **Próxima etapa:** o back-end em .NET 10, com API, PostgreSQL e login com JWT. Depois vêm a IA, os lembretes com RabbitMQ e o deploy na AWS.
+- **CI:** a cada push, o GitHub Actions roda os testes e o build do front (selo acima).
 
 ## Tecnologias
 
-- **Em uso:** Angular 22, Angular CDK (menu, drag-and-drop, layout, clipboard), TypeScript, Tailwind CSS 4, RxJS, Vitest
-- **Planejadas:** .NET 10, EF Core, PostgreSQL, RabbitMQ, OpenAI, Docker, GitHub Actions, AWS
+- **Em uso:** Angular 22, Angular CDK (menu, drag-and-drop, layout, clipboard), TypeScript, Tailwind CSS 4, RxJS, Vitest, GitHub Actions
+- **Planejadas:** .NET 10, EF Core, PostgreSQL, RabbitMQ, OpenAI, Docker, AWS
 
 ## Como rodar
 
